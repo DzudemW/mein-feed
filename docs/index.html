@@ -409,6 +409,7 @@ function football(full){
   const parts=[];
   if(lg.results&&lg.results.length){parts.push(h('div',{class:'fsub'},h('span',{},`Ergebnisse · ${lg.md_results}. Spieltag`)));
     parts.push((full?lg.results:lg.results.slice(0,5)).map(rowM));}
+  if(full&&lg.catchup&&lg.catchup.length){parts.push(h('div',{class:'fsub'},h('span',{},'Nachholspiele')));parts.push(lg.catchup.map(rowM));}
   if(full&&lg.next&&lg.next.length){parts.push(h('div',{class:'fsub'},h('span',{},`Nächste Spiele · ${lg.md_next}. Spieltag`)));parts.push(lg.next.map(rowM));}
   if(lg.table&&lg.table.length){
     const mine=lg.table.filter(r=>isMine(r.t));

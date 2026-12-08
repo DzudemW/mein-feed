@@ -811,13 +811,19 @@ def fetch_league(lg, hint=0):
         raise ValueError("Keine Tabelle/Spiele erkannt")
     out["season"], out["table"] = cur["season"], cur["table"]
     start = max(cur["md"], hint or 0) or 1
+    expect = max(2, len(cur["table"]) // 2)
     res_md = next_md = 0
+    extra = []
     k, steps = start, 0
-    while steps < 14:
+    while steps < 26:
         sh = share(k)
         steps += 1
         if sh < 0:
             break
+        if len(page(k)["fixtures"]) < 0.6 * expect:  # unvollständiger Spieltag (nur Nachholspiele)
+            extra += [dict(f, md=k) for f in page(k)["fixtures"] if not f["s"]]
+            k += 1
+            continue
         if sh >= 0.5:
             res_md, k = k, k + 1
             continue
@@ -841,6 +847,12 @@ def fetch_league(lg, hint=0):
         rest = [f for f in page(res_md)["fixtures"] if not f["s"]]
         if rest:
             out["next"], out["md_next"] = rest, res_md
+    if res_md:  # offene Spiele älterer Spieltage = Nachholspiele
+        for kk, p in pages.items():
+            if kk and kk < res_md and p["md"] == kk:
+                extra += [dict(f, md=kk) for f in p["fixtures"] if not f["s"]]
+    seen = set()
+    out["catchup"] = [f for f in extra if not (f["h"] + f["g"] in seen or seen.add(f["h"] + f["g"]))][:10]
     out["ok"] = True
     log("  %s: Spieltage %s → Ergebnisse %d, nächster %d" % (lg["id"], ", ".join(
         "%d:%d/%d%s" % (k, sum(1 for f in p["fixtures"] if f["s"]), len(p["fixtures"]), "" if p["md"] == k else "(md%d)" % p["md"])
