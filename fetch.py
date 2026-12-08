@@ -842,7 +842,9 @@ def fetch_league(lg, hint=0):
         if rest:
             out["next"], out["md_next"] = rest, res_md
     out["ok"] = True
-    log("  %s: Spieltage geprüft %s → Ergebnisse %d, nächster %d" % (lg["id"], sorted(k for k in pages if k), res_md, next_md))
+    log("  %s: Spieltage %s → Ergebnisse %d, nächster %d" % (lg["id"], ", ".join(
+        "%d:%d/%d%s" % (k, sum(1 for f in p["fixtures"] if f["s"]), len(p["fixtures"]), "" if p["md"] == k else "(md%d)" % p["md"])
+        for k, p in sorted(pages.items()) if k), res_md, next_md))
     return out
 
 
@@ -854,7 +856,7 @@ FOOT_RE = re.compile(r"(sieg\b|siege\b|\bsieg|niederlage|derby|\bduell|trainer|a
 OTHER_SPORT_RE = re.compile(
     r"\b(tischtennis|handball\w*|basketball|volleyball|tennis|badminton|leichtathletik|crossrad\w*|radsport|"
     r"radrennen|ringen|ringer|turnen|turner\w*|schach|eishockey|hockey|schwimm\w*|reit\w*|kegel\w*|judo|karate|"
-    r"boxen|triathlon|marathon|golf|faustball|darts|ski\w*|hsg|korbjäger\w*|baskets|punkte gegen)\b", re.I)
+    r"boxen|triathlon|marathon|golf|faustball|darts|ski\w*|hsg|lg|leichtathlet\w*|korbjäger\w*|baskets|punkte gegen)\b", re.I)
 HIGHSCORE_RE = re.compile(r"\b(1[2-9]|[2-9]\d|\d{3})\s?:\s?\d+|\b\d+\s?:\s?(1[2-9]|[2-9]\d|\d{3})\b")
 SCORE2_RE = re.compile(r"\b\d{1,2}\s?:\s?\d{1,2}\b")
 
