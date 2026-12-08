@@ -215,6 +215,8 @@ def parse_feed(raw):
                 it["source_url"] = c.get("url", "")
             elif cn == "image" and not it["img"]:
                 u = c.get("href") or c.get("url") or txt
+                if not u:
+                    u = next(("".join(x.itertext()).strip() for x in c if ln(x.tag) == "url"), "")
                 if u and u.startswith("http"):
                     it["img"] = u
         if not it["desc"] and it["body"]:
@@ -368,7 +370,8 @@ def norm_img(u, base=""):
     if not u.startswith(("http://", "https://")):
         return ""
     name = urllib.parse.urlsplit(u).path.lower()
-    if re.search(r"(1x1|spacer|pixel|blank|transparent|placeholder|/logo|logo[-_.])", name):
+    last = name.rsplit("/", 1)[-1]
+    if re.search(r"(1x1|spacer|pixel|blank\.|transparent|placeholder|sendungslogo|das-logo|/logos?/)", name) or last.startswith("logo"):
         return ""
     if u.startswith("http://"):
         u = "https://" + u[7:]
@@ -513,8 +516,10 @@ def gn_params(link):
 
 
 def gn_batch(params):
+    """Löst Google-News-Links auf. Antworten werden über ihre Kennung (1, 2, …) zugeordnet, nicht über die Reihenfolge."""
     reqs = [["Fbv4je", '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],'
-             '"X","X",1,[1,1,1],1,1,null,0,0,null,0],"%s",%s,"%s"]' % (aid, ts, sg)] for aid, ts, sg in params]
+             '"X","X",1,[1,1,1],1,1,null,0,0,null,0],"%s",%s,"%s"]' % (aid, ts, sg), None, str(k + 1)]
+            for k, (aid, ts, sg) in enumerate(params)]
     body = ("f.req=" + urllib.parse.quote(json.dumps([reqs]))).encode()
     req = urllib.request.Request("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body, headers={
         "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": UA_BROWSER,
@@ -522,13 +527,17 @@ def gn_batch(params):
     with urllib.request.urlopen(req, timeout=25) as r:
         text = r.read().decode("utf-8", "replace")
     arr = json.loads(text.split("\n\n")[1])
-    urls = []
+    urls = [""] * len(params)
     for e in arr:
-        if isinstance(e, list) and len(e) > 2 and e[0] == "wrb.fr" and e[1] == "Fbv4je" and e[2]:
+        if isinstance(e, list) and len(e) > 6 and e[0] == "wrb.fr" and e[1] == "Fbv4je" and e[2]:
             try:
-                urls.append(json.loads(e[2])[1])
+                k = int(e[6]) - 1
+                if 0 <= k < len(params):
+                    urls[k] = json.loads(e[2])[1]
             except Exception:  # noqa: BLE001
-                urls.append("")
+                pass
+    if len(params) > 1 and not any(urls):
+        raise ValueError("Antwort ohne Kennungen")
     return urls
 
 
@@ -550,8 +559,7 @@ def resolve_google_links(items, limit=90):
         except Exception as e:  # noqa: BLE001
             log("  Google-Auflösung:", e)
             urls = []
-        if len(urls) != len(chunk):
-            urls = []
+        if not urls:
             for _, p in chunk:
                 try:
                     u = gn_batch([p])
@@ -560,7 +568,7 @@ def resolve_google_links(items, limit=90):
                     urls.append("")
         for (it, _), u in zip(chunk, urls):
             if u and u.startswith("http") and "news.google." not in u:
-                it["gid"], it["url"] = it["id"], norm_url(u)
+                it["gid"], it["url"], it["gv"] = it["id"], norm_url(u), 2
                 it["id"] = item_id(u)
                 done += 1
     log("Google-Links aufgelöst: %d von %d (Parameter für %d)" % (done, len(todo), len(pairs)))
@@ -1164,6 +1172,8 @@ def main():
     todo = []
     for it in items:
         old = prev_items.get(it["id"])
+        if old and "news.google." in it["url"] and old.get("gv") != 2:
+            old = None  # Auflösung aus älterer Version, möglicherweise falsch zugeordnet
         if old:
             it["img"] = it["img"] or old.get("img", "")
             it["summary"] = it["summary"] or old.get("summary", "")
@@ -1173,7 +1183,7 @@ def main():
             if not it.get("dated", True) and old.get("ts"):
                 it["ts"] = old["ts"]
             if "news.google." in it["url"] and old.get("url") and "news.google." not in old["url"]:
-                it["gid"] = it["id"]
+                it["gid"], it["gv"] = it["id"], 2
                 it["url"] = old["url"]
                 it["id"] = old["id"]
         if (not it["img"] or not it["summary"]) and not it.get("enriched"):
