@@ -1,0 +1,43 @@
+{
+  "_hinweis": "Quellen und Ligen für Mein Feed. Nach jeder Änderung hier baut GitHub den Feed automatisch neu.",
+
+  "max_age_hours": { "news": 72, "local": 336 },
+
+  "sources": [
+    { "name": "tagesschau", "site": "https://www.tagesschau.de", "feeds": ["https://www.tagesschau.de/index~rss2.xml"], "topic": "politik" },
+    { "name": "Deutschlandfunk", "site": "https://www.deutschlandfunk.de", "feeds": ["https://www.deutschlandfunk.de/nachrichten-100.rss"], "topic": "politik" },
+    { "name": "SPIEGEL", "site": "https://www.spiegel.de", "feeds": ["https://www.spiegel.de/schlagzeilen/index.rss"], "topic": "politik" },
+    { "name": "ZEIT ONLINE", "site": "https://www.zeit.de", "feeds": ["https://newsfeed.zeit.de/index"], "topic": "politik" },
+    { "name": "FAZ", "site": "https://www.faz.net", "feeds": ["https://www.faz.net/rss/aktuell/"], "topic": "politik" },
+    { "name": "Süddeutsche Zeitung", "site": "https://www.sueddeutsche.de", "feeds": ["https://rss.sueddeutsche.de/rss/Topthemen"], "topic": "politik" },
+    { "name": "NZZ", "site": "https://www.nzz.ch", "feeds": ["https://www.nzz.ch/recent.rss"], "topic": "welt" },
+    { "name": "Handelsblatt", "site": "https://www.handelsblatt.com", "feeds": ["https://www.handelsblatt.com/contentexport/feed/top-themen", "https://www.handelsblatt.com/contentexport/feed/schlagzeilen"], "topic": "wirtschaft" },
+    { "name": "heise online", "site": "https://www.heise.de", "feeds": ["https://www.heise.de/rss/heise-atom.xml"], "topic": "tech", "fixed_topic": true },
+    { "name": "kicker", "site": "https://www.kicker.de", "feeds": ["https://newsfeed.kicker.de/news/aktuell"], "topic": "sport", "fixed_topic": true },
+    { "name": "hessenschau", "label": "hessenschau Südhessen", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/suedhessen/index.rss"], "topic": "region", "fixed_topic": true },
+    { "name": "hessenschau", "label": "hessenschau Sport", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/sport/index.rss"], "topic": "sport", "fixed_topic": true },
+    { "name": "Spektrum der Wissenschaft", "site": "https://www.spektrum.de", "feeds": ["https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406"], "topic": "wissen", "fixed_topic": true, "depth": true },
+    { "name": "Quarks (WDR)", "site": "https://www.quarks.de", "feeds": ["https://www.quarks.de/feed/"], "topic": "wissen", "fixed_topic": true, "depth": true }
+  ],
+
+  "google_news": {
+    "_hinweis": "Suchanfragen über Google News. Es kommen nur Artikel der unten erlaubten Seiten in den Feed.",
+    "domains": ["bergstraesser-anzeiger.de", "echo-online.de", "mannheimer-morgen.de", "hessenschau.de", "fupa.net", "hfv-online.de", "fussball.de", "faz.net", "fr.de", "swr.de"],
+    "queries": [
+      { "q": "Kreisoberliga Bergstraße", "topic": "amateur", "league": "kol" },
+      { "q": "\"Kreisliga A\" Bergstraße Fußball", "topic": "amateur", "league": "kla" },
+      { "q": "Gruppenliga Darmstadt Fußball", "topic": "amateur", "league": "gl" },
+      { "q": "site:bergstraesser-anzeiger.de Lokalsport Fußball", "topic": "amateur" },
+      { "q": "site:echo-online.de Gruppenliga", "topic": "amateur", "league": "gl" },
+      { "q": "site:bergstraesser-anzeiger.de Bergstraße", "topic": "region" }
+    ]
+  },
+
+  "leagues": [
+    { "id": "kol", "name": "Kreisoberliga Bergstraße", "short": "Kreisoberliga", "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-124.html", "keywords": ["kreisoberliga", "kol"] },
+    { "id": "kla", "name": "Kreisliga A Bergstraße", "short": "Kreisliga A", "hessenschau": "", "link": "https://www.google.com/search?q=Kreisliga+A+Bergstra%C3%9Fe+Tabelle", "keywords": ["kreisliga a", "a-liga"] },
+    { "id": "gl", "name": "Gruppenliga Darmstadt", "short": "Gruppenliga", "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-104.html", "keywords": ["gruppenliga"] }
+  ],
+
+  "wikipedia": true
+}

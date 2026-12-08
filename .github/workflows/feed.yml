@@ -1,0 +1,56 @@
+name: Feed aktualisieren
+
+# Holt stündlich (6–24 Uhr) Meldungen, Tabellen und Wissenskarten und veröffentlicht die App auf GitHub Pages.
+# Läuft komplett auf GitHub, verbraucht kein Claude-Kontingent und legt keine Commits an.
+on:
+  schedule:
+    - cron: "17 5-23 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Meldungen holen
+        env:
+          PREV_URL: ${{ steps.pages.outputs.base_url }}/feed.json
+        run: python3 fetch.py
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      # GitHub pausiert Zeitpläne nach 60 Tagen ohne Commit. Ein leerer Commit alle 45 Tage verhindert das.
+      - name: Zeitplan aktiv halten
+        if: github.event_name == 'schedule'
+        run: |
+          alter=$(( $(date +%s) - $(git log -1 --format=%ct) ))
+          if [ "$alter" -gt 3888000 ]; then
+            git config user.name "feed-bot"
+            git config user.email "feed-bot@users.noreply.github.com"
+            git commit --allow-empty -m "Zeitplan aktiv halten"
+            git push
+          fi
