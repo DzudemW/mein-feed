@@ -1,0 +1,20 @@
+name: Quellen prüfen
+
+# Testet alle Kandidaten aus tools/kandidaten.json und zeigt das Ergebnis im Protokoll.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/kandidaten.json, tools/quellen_pruefen.py]
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kandidaten testen
+        run: python3 tools/quellen_pruefen.py
