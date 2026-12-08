@@ -45,6 +45,7 @@ UA_WIKI = "MeinFeed/2.0 (privater Nachrichtenleser auf GitHub Actions)"
 NOW = datetime.now(timezone.utc)
 ENRICH_LIMIT = 180          # höchstens so viele Artikelseiten pro Lauf nach Bild/Teaser durchsuchen
 PER_FEED = 25               # höchstens so viele Meldungen pro Feed
+ALIASES = {}                # andere Schreibweisen von Zeitungsnamen (aus sources.json)
 
 
 def log(*a):
@@ -424,7 +425,7 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
                 head, tail = title.rsplit(" - ", 1)
                 if len(tail) < 45:
                     title = head.strip()
-            source = source or domain
+            source = ALIASES.get(source, source) or domain
         d = when(r["date"])
         if d and NOW - d > timedelta(hours=max_age_h):
             continue
@@ -441,6 +442,8 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
         items.append({
             "id": item_id(link), "source": source, "domain": domain, "topic": topic,
             "league": (gn or {}).get("league", ""), "kind": kind,
+            "q_topic": (gn or {}).get("topic", ""), "q_league": (gn or {}).get("league", ""),
+            "q_precise": gn is not None and "site:" not in gn.get("q", ""),
             "title": title, "summary": summary, "url": norm_url(link) if "news.google." not in link else link,
             "img": norm_img(r.get("img"), link),
             "ts": int((d or NOW).timestamp() * 1000), "dated": bool(d),
@@ -473,7 +476,84 @@ def gn_decode(link):
     return u if "news.google." not in u else ""
 
 
+# ───────────────────────── Google-News-Links auflösen ─────────────────────────
+
+def gn_params(link):
+    m = re.search(r"/articles/([A-Za-z0-9_-]+)", link)
+    if not m:
+        return None
+    aid = m.group(1)
+    data, ctype, _ = get("https://news.google.com/rss/articles/" + aid, limit=600_000, timeout=15)
+    page = as_text(data, ctype)
+    sg = re.search(r'data-n-a-sg="([^"]+)"', page)
+    ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+    if not (sg and ts):
+        return None
+    return aid, ts.group(1), sg.group(1)
+
+
+def gn_batch(params):
+    reqs = [["Fbv4je", '["garturlreq",[["X","X",["X","X"],null,null,1,1,"US:en",null,1,null,null,null,null,null,0,1],'
+             '"X","X",1,[1,1,1],1,1,null,0,0,null,0],"%s",%s,"%s"]' % (aid, ts, sg)] for aid, ts, sg in params]
+    body = ("f.req=" + urllib.parse.quote(json.dumps([reqs]))).encode()
+    req = urllib.request.Request("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=body, headers={
+        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": UA_BROWSER,
+        "Referer": "https://news.google.com/"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        text = r.read().decode("utf-8", "replace")
+    arr = json.loads(text.split("\n\n")[1])
+    urls = []
+    for e in arr:
+        if isinstance(e, list) and len(e) > 2 and e[0] == "wrb.fr" and e[1] == "Fbv4je" and e[2]:
+            try:
+                urls.append(json.loads(e[2])[1])
+            except Exception:  # noqa: BLE001
+                urls.append("")
+    return urls
+
+
+def resolve_google_links(items, limit=90):
+    todo = [i for i in items if "news.google." in i["url"]][:limit]
+    if not todo:
+        return 0
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        params = list(ex.map(lambda i: _safe(gn_params, i["url"]), todo))
+    pairs = [(i, p) for i, p in zip(todo, params) if p]
+    done = 0
+    for k in range(0, len(pairs), 10):
+        chunk = pairs[k:k + 10]
+        try:
+            urls = gn_batch([p for _, p in chunk])
+        except Exception as e:  # noqa: BLE001
+            log("  Google-Auflösung:", e)
+            urls = []
+        if len(urls) != len(chunk):
+            urls = []
+            for _, p in chunk:
+                try:
+                    u = gn_batch([p])
+                    urls.append(u[0] if u else "")
+                except Exception:  # noqa: BLE001
+                    urls.append("")
+        for (it, _), u in zip(chunk, urls):
+            if u and u.startswith("http") and "news.google." not in u:
+                it["gid"], it["url"] = it["id"], norm_url(u)
+                it["id"] = item_id(u)
+                done += 1
+    log("Google-Links aufgelöst: %d von %d (Parameter für %d)" % (done, len(todo), len(pairs)))
+    return done
+
+
+def _safe(fn, *a):
+    try:
+        return fn(*a)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # ───────────────────────── Bilder und Teaser nachladen ─────────────────────────
+
+ENRICH_ERR = {}
 
 META_PATS = {
     "img": [r'<meta[^>]+(?:property|name)=["\'](?:og:image|og:image:url|twitter:image|twitter:image:src)["\'][^>]*?content=["\']([^"\']+)',
@@ -516,8 +596,9 @@ def enrich_one(it):
                     if s and s.lower()[:60] != it["title"].lower()[:60]:
                         it["summary"] = s
                     break
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as e:  # noqa: BLE001
+        d = domain_of(url)
+        ENRICH_ERR.setdefault(d, [0, str(e)[:80]])[0] += 1
     it["enriched"] = True
     return it
 
@@ -656,38 +737,106 @@ def matchday_url(base, n):
     return re.sub(r"(~_matchday-\d+)?\.html$", "~_matchday-%d.html" % n, base)
 
 
-def fetch_league(lg):
+def fetch_league(lg, hint=0):
+    """Tabelle, letzter gespielter Spieltag und nächster Spieltag einer Liga."""
     base = lg.get("hessenschau")
     out = {"id": lg["id"], "name": lg["name"], "short": lg.get("short", lg["name"]),
            "url": base or lg.get("link", ""), "results": [], "next": [], "table": [], "md_results": 0, "md_next": 0}
     if not base:
         out["ok"] = None
         return out
-    data, ctype, _ = get(base, timeout=25)
-    cur = parse_hessenschau(as_text(data, ctype))
+    pages = {}
+
+    def page(n):
+        if n not in pages:
+            try:
+                data, ctype, _ = get(base if n == 0 else matchday_url(base, n), timeout=25)
+                p = parse_hessenschau(as_text(data, ctype))
+            except Exception:  # noqa: BLE001
+                p = {"md": -1, "fixtures": [], "table": [], "season": ""}
+            pages[n] = p
+            if n == 0 and p["md"] > 0:
+                pages.setdefault(p["md"], p)
+        return pages[n]
+
+    def share(n):
+        p = page(n)
+        if p["md"] != n or not p["fixtures"]:
+            return -1
+        return sum(1 for f in p["fixtures"] if f["s"]) / len(p["fixtures"])
+
+    cur = page(0)
     if not cur["fixtures"] and not cur["table"]:
         raise ValueError("Keine Tabelle/Spiele erkannt")
     out["season"], out["table"] = cur["season"], cur["table"]
-    played = [f for f in cur["fixtures"] if f["s"]]
-    open_ = [f for f in cur["fixtures"] if not f["s"]]
-    md = cur["md"]
-    if played:
-        out["results"], out["md_results"] = played, md
-    if open_:
-        out["next"], out["md_next"] = open_, md
-    try:
-        if not played and md > 1:
-            prev = parse_hessenschau(as_text(*get(matchday_url(base, md - 1), timeout=25)[:2]))
-            out["results"] = [f for f in prev["fixtures"] if f["s"]]
-            out["md_results"] = md - 1
-        if not open_ and md:
-            nxt = parse_hessenschau(as_text(*get(matchday_url(base, md + 1), timeout=25)[:2]))
-            out["next"] = [f for f in nxt["fixtures"] if not f["s"]]
-            out["md_next"] = md + 1 if out["next"] else 0
-    except Exception as e:  # noqa: BLE001
-        log("  Nebenspieltag", lg["id"], e)
+    start = max(cur["md"], hint or 0) or 1
+    res_md = next_md = 0
+    k, steps = start, 0
+    while steps < 14:
+        sh = share(k)
+        steps += 1
+        if sh < 0:
+            break
+        if sh >= 0.5:
+            res_md, k = k, k + 1
+            continue
+        next_md = k
+        break
+    if not res_md:
+        k = start - 1
+        while k >= 1 and steps < 24:
+            steps += 1
+            if share(k) >= 0.5:
+                res_md = k
+                break
+            k -= 1
+    if res_md:
+        out["results"] = [f for f in page(res_md)["fixtures"] if f["s"]]
+        out["md_results"] = res_md
+    if next_md:
+        out["next"] = [f for f in page(next_md)["fixtures"] if not f["s"]]
+        out["md_next"] = next_md
+    elif res_md:
+        rest = [f for f in page(res_md)["fixtures"] if not f["s"]]
+        if rest:
+            out["next"], out["md_next"] = rest, res_md
     out["ok"] = True
+    log("  %s: Spieltage geprüft %s → Ergebnisse %d, nächster %d" % (lg["id"], sorted(k for k in pages if k), res_md, next_md))
     return out
+
+
+STRONG_RE = re.compile(r"(fußball|kreisoberliga|kreisliga|gruppenliga|verbandsliga|hessenliga|\b[a-d]-liga\b|"
+                       r"\bfsv\b|\bvfl\b|\bvfr\b|\bfc\b \w+ \d+:\d+)", re.I)
+FOOT_RE = re.compile(r"(sieg|niederlage|derby|duell|trainer|abstieg|aufstieg|spieltag|tabelle|elfmeter|torjäger|"
+                     r"remis|unentschieden|ungeschlagen|auswärtsspiel|heimspiel|winterpause|hinrunde|rückrunde|"
+                     r"keeper|torwart|stürmer|\btore?\b|\btreffer\b|\bkicker\b)", re.I)
+OTHER_SPORT_RE = re.compile(
+    r"\b(tischtennis|handball\w*|basketball|volleyball|tennis|badminton|leichtathletik|crossrad\w*|radsport|"
+    r"radrennen|ringen|ringer|turnen|turner\w*|schach|eishockey|hockey|schwimm\w*|reit\w*|kegel\w*|judo|karate|"
+    r"boxen|triathlon|marathon|golf|faustball|darts|ski\w*)\b", re.I)
+SCORE2_RE = re.compile(r"\b\d{1,2}\s?:\s?\d{1,2}\b")
+
+
+def local_topic(it, kw, words):
+    """Lokale Treffer nach Inhalt einordnen: Amateurfußball (mit Liga, wenn erkennbar) oder Region."""
+    text = (it["title"] + " " + it["summary"]).lower()
+    q_topic, q_league, precise = it.get("q_topic", it["topic"]), it.get("q_league", it["league"]), it.get("q_precise", False)
+    league = next((lid for lid, rx in kw.items() if rx.search(text)), "")
+    if league:
+        return "amateur", league
+    if OTHER_SPORT_RE.search(text) and "fußball" not in text:
+        return "region", ""
+    hits = {lid: sum(1 for w in ws if re.search(r"\b" + re.escape(w), text)) for lid, ws in words.items()}
+    team, n = max(hits.items(), key=lambda x: x[1], default=("", 0))
+    if STRONG_RE.search(text):
+        return "amateur", team if n else (q_league if precise else "")
+    if n >= 2:
+        return "amateur", team
+    if n and (FOOT_RE.search(text) or SCORE2_RE.search(text)):
+        return "amateur", team
+    if FOOT_RE.search(text) and q_topic == "amateur" and precise:
+        return "amateur", q_league
+    return "region", ""
 
 
 def team_words(leagues):
@@ -841,6 +990,7 @@ def diagnose(items, football, cards):
 
 def main():
     conf = json.load(open(CONF_PATH, encoding="utf-8"))
+    ALIASES.update(conf.get("aliases", {}))
     ages = conf.get("max_age_hours", {})
     age_news, age_local = ages.get("news", 72), ages.get("local", 336)
     prev = load_prev()
@@ -856,7 +1006,8 @@ def main():
         label = src.get("label") or src["name"]
         try:
             rows, used = fetch_source(src)
-            got = build_items(src, rows, "news", age_news)
+            kind = src.get("kind", "news")
+            got = build_items(src, rows, kind, age_local if kind == "local" else age_news)
             return src, got, {"name": label, "ok": True, "n": len(got), "feed": used}
         except Exception as e:  # noqa: BLE001
             return src, [], {"name": label, "ok": False, "n": 0, "err": str(e)[:160]}
@@ -876,9 +1027,11 @@ def main():
 
     leagues_conf = conf.get("leagues", [])
 
+    prev_fb = {f.get("id"): f for f in prev.get("football", []) if isinstance(f, dict)}
+
     def job_league(lg):
         try:
-            return lg, fetch_league(lg), None
+            return lg, fetch_league(lg, (prev_fb.get(lg["id"]) or {}).get("md_results", 0)), None
         except Exception as e:  # noqa: BLE001
             return lg, None, str(e)[:160]
 
@@ -907,7 +1060,6 @@ def main():
             status.append(st)
 
         football = []
-        prev_fb = {f.get("id"): f for f in prev.get("football", []) if isinstance(f, dict)}
         for f in f_lg:
             lg, res, err = f.result()
             if res is None:
@@ -944,7 +1096,7 @@ def main():
     seen_url, seen_title, uniq = set(), set(), []
     items.sort(key=lambda i: (i["kind"] != "news", -i["ts"]))
     for it in items:
-        k1, k2 = norm_url(it["url"]), (it["source"].lower(), it["title"].lower())
+        k1, k2 = norm_url(it["url"]), re.sub(r"\W+", " ", it["title"].lower()).strip()
         if k1 in seen_url or k2 in seen_title:
             continue
         seen_url.add(k1)
@@ -957,22 +1109,8 @@ def main():
     kw = {lg["id"]: re.compile(r"\b(" + "|".join(re.escape(k) for k in lg.get("keywords", [])) + r")\b")
           for lg in leagues_conf if lg.get("keywords")}
     for it in items:
-        text = (it["title"] + " " + it["summary"]).lower()
-        if it["kind"] == "local" or it["topic"] == "amateur":
-            for lid, rx in kw.items():
-                if rx.search(text):
-                    it["league"] = lid
-                    break
-            if not it["league"] and it["topic"] == "amateur":
-                hits = {lid: sum(1 for w in ws if w in text) for lid, ws in words.items()}
-                best = max(hits.items(), key=lambda x: x[1], default=(None, 0))
-                if best[1] >= 1:
-                    it["league"] = best[0]
-            if it["league"] and it["topic"] == "region":
-                it["topic"] = "amateur"
-            if it["topic"] == "region" and re.search(
-                    r"\b(fußball\w*|kreisliga|kreisoberliga|gruppenliga|spieltag\w*|tabellenführer\w*)\b", text):
-                it["topic"] = "amateur"
+        if it["kind"] == "local":
+            it["topic"], it["league"] = local_topic(it, kw, words)
 
     # Bilder und Teaser: aus dem letzten Lauf übernehmen oder von der Artikelseite holen
     todo = []
@@ -991,12 +1129,16 @@ def main():
                 it["id"] = old["id"]
         if (not it["img"] or not it["summary"]) and not it.get("enriched"):
             todo.append(it)
+    resolve_google_links([i for i in items if not i.get("enriched")])
+    todo = [i for i in items if (not i["img"] or not i["summary"]) and not i.get("enriched")]
     todo.sort(key=lambda i: -i["ts"])
     todo = todo[:ENRICH_LIMIT]
     t1 = time.time()
     with ThreadPoolExecutor(max_workers=12) as ex:
         list(ex.map(enrich_one, todo))
     log("Nachgeladen: %d Seiten in %.1fs" % (len(todo), time.time() - t1))
+    for d, (n, err) in sorted(ENRICH_ERR.items(), key=lambda x: -x[1][0])[:8]:
+        log("  Nachladen fehlgeschlagen bei %s: %dx (%s)" % (d, n, err))
 
     # Nach dem Nachladen kann sich die Adresse (Google News) geändert haben → nochmal entdoppeln
     seen, uniq = set(), []
@@ -1007,11 +1149,16 @@ def main():
         uniq.append(it)
     items = uniq
 
+    for it in items:  # nach dem Nachladen gibt es Teaser: nochmal einordnen
+        if it["kind"] == "local":
+            it["topic"], it["league"] = local_topic(it, kw, words)
+
     cluster(items)
     items.sort(key=lambda i: -i["ts"])
     items = items[:400]
     for it in items:
-        it.pop("dated", None)
+        for k in ("dated", "q_topic", "q_league", "q_precise"):
+            it.pop(k, None)
 
     if not items:
         sys.exit("Keine einzige Meldung geladen – feed.json bleibt unverändert.")
