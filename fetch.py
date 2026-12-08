@@ -802,6 +802,43 @@ def load_prev():
     return {}
 
 
+def diagnose(items, football, cards):
+    """Kurze Auswertung fürs Protokoll: Bilder, Teaser, Zuordnung, Tabellen."""
+    by = {}
+    for i in items:
+        n = by.setdefault(i["source"], [0, 0, 0])
+        n[0] += 1
+        n[1] += bool(i["img"])
+        n[2] += bool(i["summary"])
+    log("── Diagnose ──")
+    log("Meldungen %d · mit Bild %d · mit Teaser %d · Google-Links offen %d" % (
+        len(items), sum(1 for i in items if i["img"]), sum(1 for i in items if i["summary"]),
+        sum(1 for i in items if "news.google." in i["url"])))
+    for src, (n, im, su) in sorted(by.items(), key=lambda x: -x[1][0]):
+        log("  %-28s %3d  Bild %3d  Teaser %3d" % (src[:28], n, im, su))
+    topics = {}
+    for i in items:
+        topics[i["topic"]] = topics.get(i["topic"], 0) + 1
+    log("Themen:", json.dumps(topics, ensure_ascii=False))
+    groups = {}
+    for i in items:
+        groups[i["cluster"]] = groups.get(i["cluster"], 0) + 1
+    log("Geschichten mit mehreren Quellen:", sum(1 for v in groups.values() if v > 1))
+    for f in football:
+        log("Liga %s: Saison %s, Ergebnisse %s. Spieltag (%d), nächste %s. Spieltag (%d), Tabelle %d" % (
+            f["id"], f.get("season", ""), f.get("md_results", 0), len(f.get("results", [])), f.get("md_next", 0),
+            len(f.get("next", [])), len(f.get("table", []))))
+        for r in f.get("table", [])[:3]:
+            log("   ", json.dumps(r, ensure_ascii=False))
+        for r in (f.get("results") or [])[:2] + (f.get("next") or [])[:1]:
+            log("   ", json.dumps(r, ensure_ascii=False))
+    for i in [x for x in items if x["topic"] == "amateur"][:12]:
+        log("  Amateur [%s] %s: %s | %s" % (i["league"] or "-", i["source"][:22], i["title"][:70], i["url"][:70]))
+    for i in [x for x in items if x["topic"] == "region"][:5]:
+        log("  Region %s: %s" % (i["source"][:22], i["title"][:70]))
+    log("Wissen:", " | ".join("%s: %s" % (c["type"], c["title"][:40]) for c in cards))
+
+
 def main():
     conf = json.load(open(CONF_PATH, encoding="utf-8"))
     ages = conf.get("max_age_hours", {})
@@ -946,7 +983,7 @@ def main():
             it["summary"] = it["summary"] or old.get("summary", "")
             if old.get("enriched"):
                 it["enriched"] = True
-            if not it["dated"] and old.get("ts"):
+            if not it.get("dated", True) and old.get("ts"):
                 it["ts"] = old["ts"]
             if "news.google." in it["url"] and old.get("url") and "news.google." not in old["url"]:
                 it["gid"] = it["id"]
@@ -989,6 +1026,7 @@ def main():
     }
     with open(os.path.join(OUT, "feed.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    diagnose(items, football, cards)
     ok = sum(1 for s in status if s["ok"])
     log("Fertig: %d Meldungen, %d/%d Quellen ok, %d Wissenskarten" % (len(items), ok, len(status), len(cards)))
 
