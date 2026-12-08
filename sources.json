@@ -23,7 +23,8 @@
   "aliases": { "Bergsträsser Anzeiger": "Bergsträßer Anzeiger", "hessenschau.de": "hessenschau", "FuPa ⚽️": "FuPa", "Echo Online": "Echo Online" },
 
   "google_news": {
-    "_hinweis": "Suchanfragen über Google News. Es kommen nur Artikel der unten erlaubten Seiten in den Feed.",
+    "_hinweis": "Suchanfragen über Google News und Bing News. Es kommen nur Artikel der unten erlaubten Seiten in den Feed.",
+    "bing": true,
     "domains": ["bergstraesser-anzeiger.de", "echo-online.de", "mannheimer-morgen.de", "hessenschau.de", "fupa.net", "hfv-online.de", "fussball.de", "faz.net", "fr.de", "swr.de"],
     "queries": [
       { "q": "Kreisoberliga Bergstraße", "topic": "amateur", "league": "kol" },

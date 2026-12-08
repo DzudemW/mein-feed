@@ -413,10 +413,14 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
         title = clean(r["title"], 220)
         if not title:
             continue
+        if "bing.com/news/apiclick" in link:
+            real = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query).get("url", [""])[0]
+            if real.startswith("http"):
+                link = real
         source, domain = src.get("name", ""), domain_of(link)
         if gn is not None:
             source = clean(r.get("source")) or ""
-            domain = domain_of(r.get("source_url") or "")
+            domain = domain_of(r.get("source_url") or "") or domain_of(link)
             if not domain or not any(domain == d or domain.endswith("." + d) for d in allowed):
                 continue
             if source and title.endswith(" - " + source):
@@ -431,7 +435,7 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
             continue
         if d and d - NOW > timedelta(hours=2):
             d = NOW
-        summary = "" if gn is not None else clean(r["desc"], 340)
+        summary = "" if gn is not None and "news.google." in link else clean(r["desc"], 340)
         if summary and summary.lower()[:60] == title.lower()[:60]:
             summary = ""
         text = title + " " + summary
@@ -456,6 +460,11 @@ def google_news_url(q, days):
     query = "%s when:%dd" % (q, max(1, days))
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode(
         {"q": query, "hl": "de", "gl": "DE", "ceid": "DE:de"})
+
+
+def bing_news_url(q):
+    return "https://www.bing.com/news/search?" + urllib.parse.urlencode(
+        {"q": q, "format": "rss", "setlang": "de", "cc": "DE", "mkt": "de-DE", "qft": "sortbydate=\"1\""})
 
 
 def gn_decode(link):
@@ -623,6 +632,7 @@ def enrich_one(it):
         d = domain_of(url)
         ENRICH_ERR.setdefault(d, [0, str(e)[:80]])[0] += 1
     it["enriched"] = True
+    it["tries"] = it.get("tries", 0) + 1
     return it
 
 
@@ -1044,15 +1054,16 @@ def main():
     gn = conf.get("google_news") or {}
     allowed = [d.lower() for d in gn.get("domains", [])]
 
-    def job_gn(q):
-        url = google_news_url(q["q"], age_local // 24)
+    def job_gn(q, engine="Google"):
+        url = google_news_url(q["q"], age_local // 24) if engine == "Google" else bing_news_url(q["q"])
+        name = "%s: %s" % (engine, q["q"])
         try:
             data, _, _ = get(url, timeout=25)
             rows = parse_feed(data)
-            got = build_items({"name": "Google News"}, rows, "local", age_local, gn=q, allowed=allowed)
-            return q, got, {"name": "Suche: " + q["q"], "ok": True, "n": len(got)}
+            got = build_items({"name": engine}, rows, "local", age_local, gn=q, allowed=allowed)
+            return q, got, {"name": name, "ok": True, "n": len(got), "raw": len(rows)}
         except Exception as e:  # noqa: BLE001
-            return q, [], {"name": "Suche: " + q["q"], "ok": False, "n": 0, "err": str(e)[:160]}
+            return q, [], {"name": name, "ok": False, "n": 0, "err": str(e)[:160]}
 
     leagues_conf = conf.get("leagues", [])
 
@@ -1068,6 +1079,8 @@ def main():
     with ThreadPoolExecutor(max_workers=10) as ex:
         f_src = [ex.submit(job_source, s) for s in conf.get("sources", [])]
         f_gn = [ex.submit(job_gn, q) for q in gn.get("queries", [])]
+        if gn.get("bing", True):
+            f_gn += [ex.submit(job_gn, q, "Bing") for q in gn.get("queries", [])]
         f_lg = [ex.submit(job_league, lg) for lg in leagues_conf]
         f_wk = ex.submit(knowledge) if conf.get("wikipedia", True) else None
 
@@ -1082,7 +1095,7 @@ def main():
                 got = old
                 log("FEHLER", st["name"], st.get("err"), "→ behalte", len(old))
             else:
-                log("ok", st["name"], st["n"])
+                log("ok", st["name"], st["n"], "(roh %d)" % st.pop("raw") if "raw" in st else "")
             for g in got:
                 g["feedname"] = st["name"]
             items += got
@@ -1124,12 +1137,18 @@ def main():
     # Doppelte entfernen (gleiche Adresse oder gleiche Überschrift)
     seen_url, seen_title, uniq = set(), set(), []
     items.sort(key=lambda i: (i["kind"] != "news", -i["ts"]))
+    keep = {}
     for it in items:
         k1, k2 = norm_url(it["url"]), re.sub(r"\W+", " ", it["title"].lower()).strip()
-        if k1 in seen_url or k2 in seen_title:
+        first = keep.get(k1) or keep.get(k2)
+        if first:  # gleiche Meldung aus zweiter Quelle: fehlende Teile übernehmen
+            for f in ("img", "summary"):
+                if not first[f] and it[f]:
+                    first[f] = it[f]
+            if "news.google." in first["url"] and "news.google." not in it["url"]:
+                first["url"], first["id"] = it["url"], it["id"]
             continue
-        seen_url.add(k1)
-        seen_title.add(k2)
+        keep[k1] = keep[k2] = it
         uniq.append(it)
     items = uniq
 
@@ -1148,7 +1167,8 @@ def main():
         if old:
             it["img"] = it["img"] or old.get("img", "")
             it["summary"] = it["summary"] or old.get("summary", "")
-            if old.get("enriched"):
+            it["tries"] = old.get("tries", 1 if old.get("enriched") else 0)
+            if old.get("enriched") and (it["tries"] >= 2 or (it["img"] and it["summary"])):
                 it["enriched"] = True
             if not it.get("dated", True) and old.get("ts"):
                 it["ts"] = old["ts"]
