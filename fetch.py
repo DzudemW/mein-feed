@@ -483,13 +483,24 @@ def gn_params(link):
     if not m:
         return None
     aid = m.group(1)
-    data, ctype, _ = get("https://news.google.com/rss/articles/" + aid, limit=600_000, timeout=15)
-    page = as_text(data, ctype)
-    sg = re.search(r'data-n-a-sg="([^"]+)"', page)
-    ts = re.search(r'data-n-a-ts="([^"]+)"', page)
-    if not (sg and ts):
-        return None
-    return aid, ts.group(1), sg.group(1)
+    for u in ("https://news.google.com/articles/%s?hl=de&gl=DE&ceid=DE:de" % aid,
+              "https://news.google.com/rss/articles/%s" % aid):
+        req = urllib.request.Request(u, headers={"User-Agent": UA_BROWSER, "Accept-Language": "de-DE,de;q=0.9",
+                                                 "Cookie": "CONSENT=YES+cb; SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmRlIAEaBgiA_LyaBg"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                page, final = r.read(800_000).decode("utf-8", "replace"), r.geturl()
+        except Exception as e:  # noqa: BLE001
+            GN_DEBUG.append("GET %s: %s" % (u[:60], e))
+            continue
+        sg = re.search(r'data-n-a-sg="([^"]+)"', page)
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+        if sg and ts:
+            return aid, ts.group(1), sg.group(1)
+        GN_DEBUG.append("ohne Signatur: %s → %s (%d Zeichen, c-wiz=%s, Titel=%s)" % (
+            u[:50], final[:70], len(page), "c-wiz" in page,
+            (re.search(r"<title>([^<]*)", page) or [None, "-"])[1][:50]))
+    return None
 
 
 def gn_batch(params):
@@ -510,6 +521,9 @@ def gn_batch(params):
             except Exception:  # noqa: BLE001
                 urls.append("")
     return urls
+
+
+GN_DEBUG = []
 
 
 def resolve_google_links(items, limit=90):
@@ -541,6 +555,8 @@ def resolve_google_links(items, limit=90):
                 it["id"] = item_id(u)
                 done += 1
     log("Google-Links aufgelöst: %d von %d (Parameter für %d)" % (done, len(todo), len(pairs)))
+    for line in GN_DEBUG[:3]:
+        log("  ", line)
     return done
 
 
@@ -554,6 +570,7 @@ def _safe(fn, *a):
 # ───────────────────────── Bilder und Teaser nachladen ─────────────────────────
 
 ENRICH_ERR = {}
+NOIMG_DEBUG = {}
 
 META_PATS = {
     "img": [r'<meta[^>]+(?:property|name)=["\'](?:og:image|og:image:url|twitter:image|twitter:image:src)["\'][^>]*?content=["\']([^"\']+)',
@@ -588,6 +605,12 @@ def enrich_one(it):
                 if m:
                     it["img"] = norm_img(m.group(1), final)
                     break
+            if not it["img"]:
+                d = domain_of(final)
+                if d not in NOIMG_DEBUG:
+                    tag = re.search(r"<meta[^>]+og:image[^>]*>", page, re.I)
+                    NOIMG_DEBUG[d] = (tag.group(0)[:160] if tag else "kein og:image, %d Zeichen, Titel %s" % (
+                        len(page), (re.search(r"<title>([^<]{0,60})", page) or [None, "-"])[1]))
         if not it["summary"]:
             for p in META_PATS["desc"]:
                 m = re.search(p, page, re.I)
@@ -813,7 +836,8 @@ FOOT_RE = re.compile(r"(sieg|niederlage|derby|duell|trainer|abstieg|aufstieg|spi
 OTHER_SPORT_RE = re.compile(
     r"\b(tischtennis|handball\w*|basketball|volleyball|tennis|badminton|leichtathletik|crossrad\w*|radsport|"
     r"radrennen|ringen|ringer|turnen|turner\w*|schach|eishockey|hockey|schwimm\w*|reit\w*|kegel\w*|judo|karate|"
-    r"boxen|triathlon|marathon|golf|faustball|darts|ski\w*)\b", re.I)
+    r"boxen|triathlon|marathon|golf|faustball|darts|ski\w*|hsg|korbjäger\w*|baskets|punkte gegen)\b", re.I)
+HIGHSCORE_RE = re.compile(r"\b(1[2-9]|[2-9]\d|\d{3})\s?:\s?\d+|\b\d+\s?:\s?(1[2-9]|[2-9]\d|\d{3})\b")
 SCORE2_RE = re.compile(r"\b\d{1,2}\s?:\s?\d{1,2}\b")
 
 
@@ -824,9 +848,11 @@ def local_topic(it, kw, words):
     league = next((lid for lid, rx in kw.items() if rx.search(text)), "")
     if league:
         return "amateur", league
-    if OTHER_SPORT_RE.search(text) and "fußball" not in text:
+    if (OTHER_SPORT_RE.search(text) or HIGHSCORE_RE.search(text)) and "fußball" not in text:
         return "region", ""
-    hits = {lid: sum(1 for w in ws if re.search(r"\b" + re.escape(w), text)) for lid, ws in words.items()}
+    hits = {}
+    for lid, teams in words.items():  # Anzahl verschiedener Vereine dieser Liga im Text
+        hits[lid] = sum(1 for ws in teams if any(re.search(r"\b" + re.escape(w) + r"s?\b", text) for w in ws))
     team, n = max(hits.items(), key=lambda x: x[1], default=("", 0))
     if STRONG_RE.search(text):
         return "amateur", team if n else (q_league if precise else "")
@@ -840,18 +866,21 @@ def local_topic(it, kw, words):
 
 
 def team_words(leagues):
-    """Ortsnamen aus den Tabellen, um Lokalsport-Artikel einer Liga zuzuordnen."""
+    """Ortsnamen je Verein aus den Tabellen, um Lokalsport-Artikel einer Liga zuzuordnen."""
     generic = {"olympia", "eintr", "eintracht", "alemannia", "starkenburgia", "germania", "viktoria", "union",
-               "sportfreunde", "spvgg", "tvgg", "fortuna", "borussia"}
+               "sportfreunde", "spvgg", "tvgg", "fortuna", "borussia", "unter", "ober"}
     out = {}
     for lg in leagues:
-        words = set()
+        teams = []
         for r in lg.get("table", []):
+            ws = set()
             for w in re.split(r"[\s/]+", r["t"]):
-                w2 = w.strip(".").lower()
+                w2 = w.strip(".-").lower()
                 if len(w2) >= 5 and not w.endswith(".") and w2 not in generic and not w2.isdigit():
-                    words.add(w2)
-        out[lg["id"]] = words
+                    ws.add(w2)
+            if ws:
+                teams.append(ws)
+        out[lg["id"]] = teams
     return out
 
 
@@ -1139,6 +1168,8 @@ def main():
     log("Nachgeladen: %d Seiten in %.1fs" % (len(todo), time.time() - t1))
     for d, (n, err) in sorted(ENRICH_ERR.items(), key=lambda x: -x[1][0])[:8]:
         log("  Nachladen fehlgeschlagen bei %s: %dx (%s)" % (d, n, err))
+    for d, info in list(NOIMG_DEBUG.items())[:6]:
+        log("  Kein Bild bei %s: %s" % (d, info))
 
     # Nach dem Nachladen kann sich die Adresse (Google News) geändert haben → nochmal entdoppeln
     seen, uniq = set(), []

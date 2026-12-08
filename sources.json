@@ -17,8 +17,6 @@
     { "name": "hessenschau", "label": "hessenschau Südhessen", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/suedhessen/index.rss"], "topic": "region", "fixed_topic": true },
     { "name": "hessenschau", "label": "hessenschau Sport", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/sport/index.rss"], "topic": "sport", "fixed_topic": true },
     { "name": "Spektrum der Wissenschaft", "site": "https://www.spektrum.de", "feeds": ["https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406"], "topic": "wissen", "fixed_topic": true, "depth": true },
-    { "name": "Bergsträßer Anzeiger", "site": "https://www.bergstraesser-anzeiger.de", "feeds": [], "topic": "region", "kind": "local" },
-    { "name": "Echo Online", "site": "https://www.echo-online.de", "feeds": [], "topic": "region", "kind": "local" },
     { "name": "Quarks (WDR)", "site": "https://www.quarks.de", "feeds": ["https://www.quarks.de/feed/"], "topic": "wissen", "fixed_topic": true, "depth": true }
   ],
 
