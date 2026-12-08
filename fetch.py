@@ -848,9 +848,9 @@ def fetch_league(lg, hint=0):
 
 STRONG_RE = re.compile(r"(fußball|kreisoberliga|kreisliga|gruppenliga|verbandsliga|hessenliga|\b[a-d]-liga\b|"
                        r"\bfsv\b|\bvfl\b|\bvfr\b|\bfc\b \w+ \d+:\d+)", re.I)
-FOOT_RE = re.compile(r"(sieg|niederlage|derby|duell|trainer|abstieg|aufstieg|spieltag|tabelle|elfmeter|torjäger|"
-                     r"remis|unentschieden|ungeschlagen|auswärtsspiel|heimspiel|winterpause|hinrunde|rückrunde|"
-                     r"keeper|torwart|stürmer|\btore?\b|\btreffer\b|\bkicker\b)", re.I)
+FOOT_RE = re.compile(r"(sieg\b|siege\b|\bsieg|niederlage|derby|\bduell|trainer|abstieg|aufstieg|spieltag|\btabelle|"
+                     r"elfmeter|torjäger|\bremis\b|unentschieden|ungeschlagen|auswärtsspiel|heimspiel|winterpause|"
+                     r"hinrunde|rückrunde|keeper|torwart|stürmer|\btore?\b|\btreffer\b)", re.I)
 OTHER_SPORT_RE = re.compile(
     r"\b(tischtennis|handball\w*|basketball|volleyball|tennis|badminton|leichtathletik|crossrad\w*|radsport|"
     r"radrennen|ringen|ringer|turnen|turner\w*|schach|eishockey|hockey|schwimm\w*|reit\w*|kegel\w*|judo|karate|"
@@ -864,6 +864,16 @@ def local_topic(it, kw, words):
     text = (it["title"] + " " + it["summary"]).lower()
     q_topic, q_league, precise = it.get("q_topic", it["topic"]), it.get("q_league", it["league"]), it.get("q_precise", False)
     league = next((lid for lid, rx in kw.items() if rx.search(text)), "")
+    url = it["url"].lower()
+    if "news.google." not in url:  # Rubrik der Zeitung ist das sicherste Signal
+        path = urllib.parse.urlsplit(url).path
+        if "fussball" in path or "fußball" in path:
+            hits = {lid: sum(1 for ws in teams if any(re.search(r"\b" + re.escape(w) + r"s?\b", text) for w in ws))
+                    for lid, teams in words.items()}
+            team, n = max(hits.items(), key=lambda x: x[1], default=("", 0))
+            return "amateur", league or (team if n else "")
+        if "sport" not in path:
+            return ("amateur", league) if league else ("region", "")
     if league:
         return "amateur", league
     if (OTHER_SPORT_RE.search(text) or HIGHSCORE_RE.search(text)) and "fußball" not in text:
