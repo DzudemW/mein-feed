@@ -1044,8 +1044,9 @@ def did_you_know():
             continue
         raw = data.decode("utf-8", "replace")
         out = []
-        for line in raw.splitlines():
-            if not line.lstrip().startswith("*") or "\'\'\'" not in line:
+        body = raw.split("<onlyinclude>", 1)[-1].split("</onlyinclude>", 1)[0]
+        for line in re.split(r"\n|<br\s*/?>|</p>|</li>", body):
+            if "\'\'\'" not in line or "[[" not in line or line.lstrip().startswith("[[Datei"):
                 continue
             bold = re.search(r"'''\s*\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line) or re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line)
             text = wiki_plain(line)
@@ -1057,7 +1058,7 @@ def did_you_know():
                         "url": "https://de.m.wikipedia.org/wiki/" + urllib.parse.quote(target.replace(" ", "_"))})
         if out:
             return out[:4]
-        log("  Schon gewusst: nichts erkannt in", title, re.sub(r"\s+", " ", raw[:300]))
+        log("  Schon gewusst: nichts erkannt in", title, re.sub(r"\s+", " ", body[:900]))
     return []
 
 
