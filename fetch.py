@@ -1029,18 +1029,22 @@ def did_you_know():
     page = wiki_json(u)["parse"]["text"]
     i = page.find("Schon gewusst")
     if i < 0:
+        log("  Schon gewusst: Abschnitt nicht gefunden (%d Zeichen)" % len(page))
         return []
-    m = re.search(r"<ul>(.*?)</ul>", page[i:i + 20000], re.S)
+    m = re.search(r"<ul[^>]*>(.*?)</ul>", page[i:i + 40000], re.S)
     if not m:
+        log("  Schon gewusst: keine Liste. Ausschnitt:", re.sub(r"\s+", " ", page[i:i + 600]))
         return []
     out = []
-    for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S):
+    for li in re.findall(r"<li[^>]*>(.*?)</li>", m.group(1), re.S):
         link = re.search(r'<b>\s*<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li) or re.search(r'<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li)
         text = clean(li, 400)
         if not link or len(text) < 20:
             continue
         out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": clean(link.group(2)), "text": text,
                     "url": "https://de.m.wikipedia.org" + html.unescape(link.group(1)), "img": ""})
+    if not out:
+        log("  Schon gewusst: Liste ohne verwertbare Einträge:", re.sub(r"\s+", " ", m.group(1)[:400]))
     return out[:4]
 
 
