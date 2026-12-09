@@ -1022,38 +1022,42 @@ def knowledge():
     return cards
 
 
+def wiki_plain(t):
+    """Wikitext in lesbaren Text umwandeln (Links, Fett, Vorlagen, Dateien)."""
+    t = re.sub(r"\[\[(?:Datei|File|Bild|Image):[^\]]*\]\]", "", t, flags=re.I)
+    t = re.sub(r"\{\{[^{}]*\}\}", "", t)
+    t = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", t)
+    t = re.sub(r"\[\[([^\]]*)\]\]", r"\1", t)
+    t = re.sub(r"<[^>]+>", "", t).replace("'''", "").replace("''", "")
+    return WS_RE.sub(" ", html.unescape(t)).strip(" *:")
+
+
 def did_you_know():
-    """„Schon gewusst?“ von der Hauptseite der deutschsprachigen Wikipedia."""
-    u = ("https://de.wikipedia.org/w/api.php?action=parse&page=Wikipedia:Hauptseite&prop=text"
-         "&format=json&formatversion=2")
-    page = wiki_json(u)["parse"]["text"]
-    i = page.find("Schon gewusst")
-    if i < 0:
-        log("  Schon gewusst: Abschnitt nicht gefunden (%d Zeichen)" % len(page))
-        return []
-    m = None
-    for cand in re.finditer(r"<ul[^>]*>(.*?)</ul>", page[i:], re.S):  # erste Liste mit fett verlinkten Sätzen
-        lis = re.findall(r"<li[^>]*>(.*?)</li>", cand.group(1), re.S)
-        good = [x for x in lis if "<b>" in x and "hauptseite-item" not in x and len(clean(x)) > 50]
-        if len(good) >= 2:
-            m = cand
-            break
-    if not m:
-        log("  Schon gewusst: keine passende Liste gefunden")
-        return []
-    out = []
-    for li in re.findall(r"<li[^>]*>(.*?)</li>", m.group(1), re.S):
-        if "<b>" not in li:
+    """„Schon gewusst?“ der deutschsprachigen Wikipedia, aus dem Quelltext der Hauptseiten-Vorlage."""
+    for title in ("Wikipedia:Hauptseite/Schon_gewusst", "Wikipedia:Hauptseite/Schon gewusst"):
+        u = "https://de.wikipedia.org/w/index.php?" + urllib.parse.urlencode({"title": title, "action": "raw"})
+        try:
+            data, _, _ = get(u, ua=UA_WIKI, timeout=20)
+        except Exception as e:  # noqa: BLE001
+            log("  Schon gewusst:", title, e)
             continue
-        link = re.search(r'<b>\s*<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li) or re.search(r'<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li)
-        text = clean(li, 400)
-        if not link or len(text) < 20:
-            continue
-        out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": clean(link.group(2)), "text": text,
-                    "url": "https://de.m.wikipedia.org" + html.unescape(link.group(1)), "img": ""})
-    if not out:
-        log("  Schon gewusst: Liste ohne verwertbare Einträge:", re.sub(r"\s+", " ", m.group(1)[:400]))
-    return out[:4]
+        raw = data.decode("utf-8", "replace")
+        out = []
+        for line in raw.splitlines():
+            if not line.lstrip().startswith("*") or "\'\'\'" not in line:
+                continue
+            bold = re.search(r"'''\s*\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line) or re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line)
+            text = wiki_plain(line)
+            if not bold or len(text) < 30:
+                continue
+            target = bold.group(1).strip()
+            out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": (bold.group(2) or target).strip(),
+                        "text": clean(text, 400), "img": "",
+                        "url": "https://de.m.wikipedia.org/wiki/" + urllib.parse.quote(target.replace(" ", "_"))})
+        if out:
+            return out[:4]
+        log("  Schon gewusst: nichts erkannt in", title, re.sub(r"\s+", " ", raw[:300]))
+    return []
 
 
 # ───────────────────────── Hauptablauf ─────────────────────────
