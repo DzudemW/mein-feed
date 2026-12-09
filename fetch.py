@@ -1029,13 +1029,13 @@ def wiki_plain(t):
     t = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"\[\[([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"<[^>]+>", "", t).replace("'''", "").replace("''", "")
-    return WS_RE.sub(" ", html.unescape(t)).strip(" *:")
+    return WS_RE.sub(" ", html.unescape(t).replace("\xad", "").replace("\xa0", " ")).strip(" *:")
 
 
 def did_you_know():
     """„Schon gewusst?“ der deutschsprachigen Wikipedia, aus dem Quelltext der Hauptseiten-Vorlage."""
     wd = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][NOW.astimezone(BERLIN).weekday()]
-    for title in ("Wikipedia:Hauptseite/Schon gewusst/" + wd, "Wikipedia:Hauptseite/Schon_gewusst"):
+    for title in ("Wikipedia:Hauptseite/Schon gewusst/" + wd,):
         u = "https://de.wikipedia.org/w/index.php?" + urllib.parse.urlencode({"title": title, "action": "raw"})
         try:
             data, _, _ = get(u, ua=UA_WIKI, timeout=20)
@@ -1046,14 +1046,14 @@ def did_you_know():
         out = []
         body = raw.split("<onlyinclude>", 1)[-1].split("</onlyinclude>", 1)[0]
         for line in re.split(r"\n|<br\s*/?>|</p>|</li>", body):
-            if "\'\'\'" not in line or "[[" not in line or line.lstrip().startswith("[[Datei"):
+            if not line.lstrip().startswith("*") or "[[" not in line:
                 continue
             bold = re.search(r"'''\s*\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line) or re.search(r"\[\[([^\]|#]+)(?:\|([^\]]*))?\]\]", line)
             text = wiki_plain(line)
             if not bold or len(text) < 30:
                 continue
             target = bold.group(1).strip()
-            out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": (bold.group(2) or target).strip(),
+            out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": wiki_plain(target),
                         "text": clean(text, 400), "img": "",
                         "url": "https://de.m.wikipedia.org/wiki/" + urllib.parse.quote(target.replace(" ", "_"))})
         if out:
