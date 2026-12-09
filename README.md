@@ -1,5 +1,7 @@
 # Mein Feed
 
+**Android-App:** https://github.com/DzudemW/mein-feed/releases/latest/download/mein-feed.apk · **Web:** https://dzudemw.github.io/mein-feed/
+
 Persönlicher Nachrichtenfeed im Stil von Google News: renommierte Zeitungen, Amateurfußball von der Bergstraße und Wissenskarten von Wikipedia. Die App lernt aus deinen Bewertungen, was du lesen willst.
 
 ## Einrichten (einmalig, ca. 5 Minuten)

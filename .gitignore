@@ -1,0 +1,7 @@
+__pycache__/
+android-app/node_modules/
+android-app/android/
+android-app/mein-feed.apk
+docs/feed.json
+docs/capacitor.js
+docs/fonts/

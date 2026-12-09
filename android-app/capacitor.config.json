@@ -1,0 +1,27 @@
+{
+  "appId": "de.dzudemw.meinfeed",
+  "appName": "Mein Feed",
+  "webDir": "www",
+  "server": {
+    "url": "https://dzudemw.github.io/mein-feed/",
+    "errorPath": "index.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto",
+    "backgroundColor": "#f3f4f7"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#4f46e5",
+      "androidScaleType": "CENTER_CROP",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_mf",
+      "iconColor": "#4F46E5"
+    }
+  }
+}

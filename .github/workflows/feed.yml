@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    paths-ignore: [tools/**, android-app/**, .github/workflows/android.yml, .github/workflows/quellen-pruefen.yml]
 
 permissions:
   contents: write
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   feed:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -35,6 +36,44 @@ jobs:
         env:
           PREV_URL: ${{ steps.pages.outputs.base_url }}/feed.json
         run: python3 fetch.py
+
+      - name: Schrift und App-Brücke einbinden
+        continue-on-error: true
+        run: |
+          mkdir -p /tmp/pkg && cd /tmp/pkg
+          npm pack @capacitor/core@7 @fontsource-variable/inter@5 --silent
+          mkdir core font
+          tar xzf capacitor-core-*.tgz -C core && cp core/package/dist/capacitor.js "$GITHUB_WORKSPACE/docs/capacitor.js"
+          tar xzf fontsource-variable-inter-*.tgz -C font && mkdir -p "$GITHUB_WORKSPACE/docs/fonts" \
+            && cp font/package/files/inter-latin-wght-normal.woff2 "$GITHUB_WORKSPACE/docs/fonts/inter.woff2"
+          ls -la "$GITHUB_WORKSPACE/docs" "$GITHUB_WORKSPACE/docs/fonts"
+
+      - name: App-Version für die Update-Prüfung
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt,body > /tmp/rel.json 2>/dev/null || echo '{}' > /tmp/rel.json
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("/tmp/rel.json"))
+          tag = r.get("tagName", "")
+          code = int(tag.rsplit(".", 1)[-1]) if tag[:1] == "v" and tag.rsplit(".", 1)[-1].isdigit() else 0
+          out = {"versionCode": code, "versionName": tag.lstrip("v"), "published": r.get("publishedAt", ""),
+                 "notes": (r.get("body") or "")[:600],
+                 "url": "https://github.com/%s/releases/latest/download/mein-feed.apk" % os.environ["GITHUB_REPOSITORY"]}
+          json.dump(out, open("docs/app.json", "w"), ensure_ascii=False)
+          print(out)
+          PY
+
+      - name: Versionsnummer in die Seite schreiben
+        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" docs/index.html docs/sw.js
+
+      # Hält den Signierschlüssel der Android-App im GitHub-Zwischenspeicher aktiv (wird sonst nach 7 Tagen gelöscht).
+      - name: Signierschlüssel aktiv halten
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android-signing
+          key: android-signing-v1
 
       - uses: actions/upload-pages-artifact@v3
         with:

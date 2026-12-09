@@ -1,46 +1,1325 @@
 {
-  "_hinweis": "Quellen und Ligen für Mein Feed. Nach jeder Änderung hier baut GitHub den Feed automatisch neu.",
-
-  "max_age_hours": { "news": 72, "local": 336 },
-
-  "sources": [
-    { "name": "tagesschau", "site": "https://www.tagesschau.de", "feeds": ["https://www.tagesschau.de/index~rss2.xml"], "topic": "politik" },
-    { "name": "Deutschlandfunk", "site": "https://www.deutschlandfunk.de", "feeds": ["https://www.deutschlandfunk.de/nachrichten-100.rss"], "topic": "politik" },
-    { "name": "SPIEGEL", "site": "https://www.spiegel.de", "feeds": ["https://www.spiegel.de/schlagzeilen/index.rss"], "topic": "politik" },
-    { "name": "ZEIT ONLINE", "site": "https://www.zeit.de", "feeds": ["https://newsfeed.zeit.de/index"], "topic": "politik" },
-    { "name": "FAZ", "site": "https://www.faz.net", "feeds": ["https://www.faz.net/rss/aktuell/"], "topic": "politik" },
-    { "name": "Süddeutsche Zeitung", "site": "https://www.sueddeutsche.de", "feeds": ["https://rss.sueddeutsche.de/rss/Topthemen"], "topic": "politik" },
-    { "name": "NZZ", "site": "https://www.nzz.ch", "feeds": ["https://www.nzz.ch/recent.rss"], "topic": "welt" },
-    { "name": "Handelsblatt", "site": "https://www.handelsblatt.com", "feeds": ["https://www.handelsblatt.com/contentexport/feed/top-themen", "https://www.handelsblatt.com/contentexport/feed/schlagzeilen"], "topic": "wirtschaft" },
-    { "name": "heise online", "site": "https://www.heise.de", "feeds": ["https://www.heise.de/rss/heise-atom.xml"], "topic": "tech", "fixed_topic": true },
-    { "name": "kicker", "site": "https://www.kicker.de", "feeds": ["https://newsfeed.kicker.de/news/aktuell"], "topic": "sport", "fixed_topic": true },
-    { "name": "hessenschau", "label": "hessenschau Südhessen", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/suedhessen/index.rss"], "topic": "region", "fixed_topic": true },
-    { "name": "hessenschau", "label": "hessenschau Sport", "site": "https://www.hessenschau.de", "feeds": ["https://www.hessenschau.de/sport/index.rss"], "topic": "sport", "fixed_topic": true },
-    { "name": "Spektrum der Wissenschaft", "site": "https://www.spektrum.de", "feeds": ["https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406"], "topic": "wissen", "fixed_topic": true, "depth": true },
-    { "name": "Quarks (WDR)", "site": "https://www.quarks.de", "feeds": ["https://www.quarks.de/feed/"], "topic": "wissen", "fixed_topic": true, "depth": true }
-  ],
-
-  "aliases": { "Bergsträsser Anzeiger": "Bergsträßer Anzeiger", "hessenschau.de": "hessenschau", "FuPa ⚽️": "FuPa", "Echo Online": "Echo Online" },
-
-  "google_news": {
-    "_hinweis": "Suchanfragen über Google News und Bing News. Es kommen nur Artikel der unten erlaubten Seiten in den Feed.",
-    "bing": true,
-    "domains": ["bergstraesser-anzeiger.de", "echo-online.de", "mannheimer-morgen.de", "hessenschau.de", "fupa.net", "hfv-online.de", "fussball.de", "faz.net", "fr.de", "swr.de"],
-    "queries": [
-      { "q": "Kreisoberliga Bergstraße", "topic": "amateur", "league": "kol" },
-      { "q": "\"Kreisliga A\" Bergstraße Fußball", "topic": "amateur", "league": "kla" },
-      { "q": "Gruppenliga Darmstadt Fußball", "topic": "amateur", "league": "gl" },
-      { "q": "site:bergstraesser-anzeiger.de Lokalsport Fußball", "topic": "amateur" },
-      { "q": "site:echo-online.de Gruppenliga", "topic": "amateur", "league": "gl" },
-      { "q": "site:bergstraesser-anzeiger.de Bergstraße", "topic": "region" }
-    ]
+ "_hinweis": "Quellenkatalog für Mein Feed. on = in der App standardmäßig aktiv. In der App kann jede Quelle an- und abgeschaltet werden.",
+ "max_age_hours": {
+  "news": 72,
+  "local": 336,
+  "deep": 504
+ },
+ "categories": [
+  {
+   "id": "nachrichten",
+   "name": "Nachrichten"
   },
-
-  "leagues": [
-    { "id": "kol", "name": "Kreisoberliga Bergstraße", "short": "Kreisoberliga", "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-124.html", "keywords": ["kreisoberliga", "kol"] },
-    { "id": "kla", "name": "Kreisliga A Bergstraße", "short": "Kreisliga A", "hessenschau": "", "link": "https://www.google.com/search?q=Kreisliga+A+Bergstra%C3%9Fe+Tabelle", "keywords": ["kreisliga a", "a-liga"] },
-    { "id": "gl", "name": "Gruppenliga Darmstadt", "short": "Gruppenliga", "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-104.html", "keywords": ["gruppenliga"] }
+  {
+   "id": "einordnen",
+   "name": "Einordnen & Fakten"
+  },
+  {
+   "id": "wirtschaft",
+   "name": "Wirtschaft"
+  },
+  {
+   "id": "technik",
+   "name": "Technik"
+  },
+  {
+   "id": "wissen",
+   "name": "Wissen"
+  },
+  {
+   "id": "sport",
+   "name": "Sport"
+  },
+  {
+   "id": "region",
+   "name": "Bergstraße & Region"
+  },
+  {
+   "id": "international",
+   "name": "International (Englisch)"
+  }
+ ],
+ "sources": [
+  {
+   "id": "tagesschau",
+   "name": "tagesschau",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Nachrichten der ARD",
+   "feeds": [
+    "https://www.tagesschau.de/index~rss2.xml"
+   ],
+   "domains": [
+    "tagesschau.de"
+   ]
+  },
+  {
+   "id": "zdfheute",
+   "name": "ZDFheute",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Nachrichten des ZDF",
+   "feeds": [
+    "https://www.zdf.de/rss/zdf/nachrichten"
+   ],
+   "domains": [
+    "zdf.de",
+    "zdfheute.de"
+   ]
+  },
+  {
+   "id": "dlf",
+   "name": "Deutschlandfunk",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Nachrichtenradio des Deutschlandradios",
+   "feeds": [
+    "https://www.deutschlandfunk.de/nachrichten-100.rss"
+   ],
+   "domains": [
+    "deutschlandfunk.de"
+   ]
+  },
+  {
+   "id": "br24",
+   "name": "BR24",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "politik",
+   "about": "Nachrichten des Bayerischen Rundfunks",
+   "feeds": [
+    "https://feeds.br24.de/rss/nachrichten"
+   ],
+   "domains": [
+    "br.de"
+   ]
+  },
+  {
+   "id": "spiegel",
+   "name": "SPIEGEL",
+   "cat": "nachrichten",
+   "type": "Nachrichtenmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "politik",
+   "about": "Nachrichtenmagazin aus Hamburg",
+   "feeds": [
+    "https://www.spiegel.de/schlagzeilen/index.rss"
+   ],
+   "domains": [
+    "spiegel.de"
+   ]
+  },
+  {
+   "id": "zeit",
+   "name": "ZEIT ONLINE",
+   "cat": "nachrichten",
+   "type": "Wochenzeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "politik",
+   "about": "Die Wochenzeitung DIE ZEIT, online täglich",
+   "feeds": [
+    "https://newsfeed.zeit.de/index"
+   ],
+   "domains": [
+    "zeit.de"
+   ]
+  },
+  {
+   "id": "faz",
+   "name": "FAZ",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "politik",
+   "about": "Frankfurter Allgemeine Zeitung",
+   "feeds": [
+    "https://www.faz.net/rss/aktuell/"
+   ],
+   "domains": [
+    "faz.net"
+   ]
+  },
+  {
+   "id": "sz",
+   "name": "Süddeutsche Zeitung",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "politik",
+   "about": "Tageszeitung aus München",
+   "feeds": [
+    "https://rss.sueddeutsche.de/rss/Topthemen"
+   ],
+   "domains": [
+    "sueddeutsche.de"
+   ]
+  },
+  {
+   "id": "welt",
+   "name": "WELT",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "politik",
+   "about": "Tageszeitung aus Berlin",
+   "feeds": [
+    "https://www.welt.de/feeds/topnews.rss"
+   ],
+   "domains": [
+    "welt.de"
+   ]
+  },
+  {
+   "id": "taz",
+   "name": "taz",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Genossenschaftlich getragene Tageszeitung, frei lesbar",
+   "feeds": [
+    "https://taz.de/!p4608;rss/"
+   ],
+   "domains": [
+    "taz.de"
+   ]
+  },
+  {
+   "id": "tagesspiegel",
+   "name": "Tagesspiegel",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "politik",
+   "about": "Hauptstadtzeitung aus Berlin",
+   "feeds": [
+    "https://www.tagesspiegel.de/contentexport/feed/home"
+   ],
+   "domains": [
+    "tagesspiegel.de"
+   ]
+  },
+  {
+   "id": "fr",
+   "name": "Frankfurter Rundschau",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "politik",
+   "about": "Tageszeitung aus Frankfurt",
+   "feeds": [
+    "https://www.fr.de/rssfeed.rdf"
+   ],
+   "domains": [
+    "fr.de"
+   ]
+  },
+  {
+   "id": "nzz",
+   "name": "NZZ",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "CH",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "welt",
+   "about": "Neue Zürcher Zeitung, der Blick aus der Schweiz",
+   "feeds": [
+    "https://www.nzz.ch/recent.rss"
+   ],
+   "domains": [
+    "nzz.ch"
+   ]
+  },
+  {
+   "id": "standard",
+   "name": "DER STANDARD",
+   "cat": "nachrichten",
+   "type": "Tageszeitung",
+   "country": "AT",
+   "pay": "frei",
+   "on": false,
+   "topic": "welt",
+   "about": "Tageszeitung aus Wien",
+   "feeds": [
+    "https://www.derstandard.at/rss"
+   ],
+   "domains": [
+    "derstandard.at"
+   ]
+  },
+  {
+   "id": "orf",
+   "name": "ORF",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "AT",
+   "pay": "frei",
+   "on": false,
+   "topic": "welt",
+   "about": "Österreichischer Rundfunk",
+   "feeds": [
+    "https://rss.orf.at/news.xml"
+   ],
+   "domains": [
+    "orf.at"
+   ]
+  },
+  {
+   "id": "srf",
+   "name": "SRF",
+   "cat": "nachrichten",
+   "type": "Öffentlich-rechtlich",
+   "country": "CH",
+   "pay": "frei",
+   "on": false,
+   "topic": "welt",
+   "about": "Schweizer Radio und Fernsehen",
+   "feeds": [
+    "https://www.srf.ch/news/bnf/rss/1646"
+   ],
+   "domains": [
+    "srf.ch"
+   ]
+  },
+  {
+   "id": "dw",
+   "name": "Deutsche Welle",
+   "cat": "nachrichten",
+   "type": "Auslandssender",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "welt",
+   "about": "Deutschlands Auslandssender, internationaler Blick",
+   "feeds": [
+    "https://rss.dw.com/xml/rss-de-all"
+   ],
+   "domains": [
+    "dw.com"
+   ]
+  },
+  {
+   "id": "handelsblatt",
+   "name": "Handelsblatt",
+   "cat": "wirtschaft",
+   "type": "Wirtschaftszeitung",
+   "country": "DE",
+   "pay": "meist Abo",
+   "on": true,
+   "topic": "wirtschaft",
+   "about": "Wirtschafts- und Finanzzeitung",
+   "feeds": [
+    "https://www.handelsblatt.com/contentexport/feed/top-themen"
+   ],
+   "domains": [
+    "handelsblatt.com"
+   ]
+  },
+  {
+   "id": "tagesschau-wirtschaft",
+   "name": "tagesschau",
+   "cat": "wirtschaft",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wirtschaft",
+   "about": "Wirtschaftsressort der tagesschau",
+   "section": "Wirtschaft",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.tagesschau.de/wirtschaft/index~rss2.xml"
+   ]
+  },
+  {
+   "id": "wiwo",
+   "name": "WirtschaftsWoche",
+   "cat": "wirtschaft",
+   "type": "Wirtschaftsmagazin",
+   "country": "DE",
+   "pay": "meist Abo",
+   "on": false,
+   "topic": "wirtschaft",
+   "about": "Wirtschaftsmagazin",
+   "feeds": [
+    "https://www.wiwo.de/contentexport/feed/rss/schlagzeilen"
+   ],
+   "domains": [
+    "wiwo.de"
+   ]
+  },
+  {
+   "id": "manager-magazin",
+   "name": "manager magazin",
+   "cat": "wirtschaft",
+   "type": "Wirtschaftsmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wirtschaft",
+   "about": "Unternehmen, Märkte, Management",
+   "feeds": [
+    "https://www.manager-magazin.de/news/index.rss"
+   ],
+   "domains": [
+    "manager-magazin.de"
+   ]
+  },
+  {
+   "id": "warentest",
+   "name": "Stiftung Warentest",
+   "cat": "wirtschaft",
+   "type": "Verbrauchertests",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wirtschaft",
+   "about": "Unabhängige Produkt- und Finanztests",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.test.de/rss/alles/"
+   ],
+   "domains": [
+    "test.de"
+   ],
+   "per_feed": 12
+  },
+  {
+   "id": "heise",
+   "name": "heise online",
+   "cat": "technik",
+   "type": "Fachmedium",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "tech",
+   "about": "IT-Nachrichten aus dem Verlag von c't und iX",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.heise.de/rss/heise-atom.xml"
+   ],
+   "domains": [
+    "heise.de"
+   ]
+  },
+  {
+   "id": "golem",
+   "name": "Golem",
+   "cat": "technik",
+   "type": "Fachmedium",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "tech",
+   "about": "IT- und Technik-Nachrichten",
+   "fixed_topic": true,
+   "feeds": [
+    "https://rss.golem.de/rss.php?feed=RSS2.0"
+   ],
+   "domains": [
+    "golem.de"
+   ]
+  },
+  {
+   "id": "netzpolitik",
+   "name": "netzpolitik.org",
+   "cat": "technik",
+   "type": "Fachmedium",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "tech",
+   "about": "Digitale Grundrechte und Netzpolitik",
+   "fixed_topic": true,
+   "feeds": [
+    "https://netzpolitik.org/feed/"
+   ],
+   "domains": [
+    "netzpolitik.org"
+   ]
+  },
+  {
+   "id": "t3n",
+   "name": "t3n",
+   "cat": "technik",
+   "type": "Fachmedium",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "tech",
+   "about": "Digitale Wirtschaft und Technologie",
+   "fixed_topic": true,
+   "feeds": [
+    "https://t3n.de/rss.xml"
+   ],
+   "domains": [
+    "t3n.de"
+   ]
+  },
+  {
+   "id": "spektrum",
+   "name": "Spektrum der Wissenschaft",
+   "cat": "wissen",
+   "type": "Wissenschaftsmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "wissen",
+   "about": "Wissenschaftsmagazin",
+   "fixed_topic": true,
+   "deep": true,
+   "feeds": [
+    "https://www.spektrum.de/alias/rss/spektrum-de-rss-feed/996406"
+   ],
+   "domains": [
+    "spektrum.de"
+   ]
+  },
+  {
+   "id": "quarks",
+   "name": "Quarks",
+   "cat": "wissen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wissen",
+   "about": "Wissenschaftsjournalismus des WDR",
+   "fixed_topic": true,
+   "deep": true,
+   "feeds": [
+    "https://www.quarks.de/feed/"
+   ],
+   "domains": [
+    "quarks.de"
+   ]
+  },
+  {
+   "id": "mdr-wissen",
+   "name": "MDR Wissen",
+   "cat": "wissen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wissen",
+   "about": "Wissenschaftsredaktion des MDR",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.mdr.de/wissen/index~atom.xml"
+   ],
+   "domains": [
+    "mdr.de"
+   ]
+  },
+  {
+   "id": "tagesschau-wissen",
+   "name": "tagesschau",
+   "cat": "wissen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissensressort der tagesschau",
+   "section": "Wissen",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.tagesschau.de/wissen/index~rss2.xml"
+   ]
+  },
+  {
+   "id": "dlf-wissen",
+   "name": "Deutschlandfunk",
+   "cat": "wissen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissenschaftsredaktion des Deutschlandfunks",
+   "section": "Wissen",
+   "fixed_topic": true,
+   "deep": true,
+   "feeds": [
+    "https://www.deutschlandfunk.de/wissen-106.rss"
+   ],
+   "per_feed": 15
+  },
+  {
+   "id": "sz-wissen",
+   "name": "Süddeutsche Zeitung",
+   "cat": "wissen",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissensressort der SZ",
+   "section": "Wissen",
+   "fixed_topic": true,
+   "feeds": [
+    "https://rss.sueddeutsche.de/rss/Wissen"
+   ]
+  },
+  {
+   "id": "faz-wissen",
+   "name": "FAZ",
+   "cat": "wissen",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissensressort der FAZ",
+   "section": "Wissen",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.faz.net/rss/aktuell/wissen/"
+   ]
+  },
+  {
+   "id": "geo",
+   "name": "GEO",
+   "cat": "wissen",
+   "type": "Magazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wissen",
+   "about": "Natur, Kultur und Reportage",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.geo.de/feed/rss/geo/"
+   ],
+   "domains": [
+    "geo.de"
+   ]
+  },
+  {
+   "id": "scinexx",
+   "name": "scinexx",
+   "cat": "wissen",
+   "type": "Wissensmagazin",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissenschaftsnachrichten",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.scinexx.de/feed/"
+   ],
+   "domains": [
+    "scinexx.de"
+   ]
+  },
+  {
+   "id": "wissenschaft-de",
+   "name": "bild der wissenschaft",
+   "cat": "wissen",
+   "type": "Wissenschaftsmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wissen",
+   "about": "Wissenschaftsmagazin",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.wissenschaft.de/feed/"
+   ],
+   "domains": [
+    "wissenschaft.de"
+   ]
+  },
+  {
+   "id": "riffreporter",
+   "name": "RiffReporter",
+   "cat": "wissen",
+   "type": "Wissenschaftsjournalismus",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "wissen",
+   "about": "Genossenschaft freier Wissenschaftsjournalisten",
+   "fixed_topic": true,
+   "deep": true,
+   "feeds": [
+    "https://riff.media/de/rss"
+   ],
+   "domains": [
+    "riffreporter.de",
+    "riff.media"
+   ]
+  },
+  {
+   "id": "bpb",
+   "name": "bpb",
+   "cat": "einordnen",
+   "type": "Politische Bildung",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Bundeszentrale für politische Bildung erklärt aktuelle Ereignisse",
+   "section": "Hintergrund aktuell",
+   "deep": true,
+   "feeds": [
+    "https://www.bpb.de/rss-feed/230153.rss"
+   ],
+   "domains": [
+    "bpb.de"
+   ],
+   "per_feed": 12
+  },
+  {
+   "id": "bpb-apuz",
+   "name": "bpb",
+   "cat": "einordnen",
+   "type": "Politische Bildung",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "politik",
+   "about": "Aus Politik und Zeitgeschichte, Themenhefte der bpb",
+   "section": "APuZ",
+   "deep": true,
+   "feeds": [
+    "https://www.bpb.de/rss-feed/230868.rss"
+   ],
+   "per_feed": 8
+  },
+  {
+   "id": "dlf-hintergrund",
+   "name": "Deutschlandfunk",
+   "cat": "einordnen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Hintergrundberichte des Deutschlandfunks",
+   "section": "Hintergrund",
+   "deep": true,
+   "feeds": [
+    "https://www.deutschlandfunk.de/hintergrund-100.rss"
+   ],
+   "per_feed": 12
+  },
+  {
+   "id": "faktenfinder",
+   "name": "tagesschau",
+   "cat": "einordnen",
+   "type": "Faktencheck",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Faktenchecks der ARD",
+   "section": "Faktenfinder",
+   "deep": true,
+   "feeds": [
+    "https://www.tagesschau.de/faktenfinder/index~rss2.xml"
+   ],
+   "per_feed": 10
+  },
+  {
+   "id": "tagesschau-investigativ",
+   "name": "tagesschau",
+   "cat": "einordnen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "politik",
+   "about": "Recherchen der ARD-Investigativredaktionen",
+   "section": "Investigativ",
+   "deep": true,
+   "feeds": [
+    "https://www.tagesschau.de/investigativ/index~rss2.xml"
+   ],
+   "per_feed": 10
+  },
+  {
+   "id": "correctiv",
+   "name": "CORRECTIV",
+   "cat": "einordnen",
+   "type": "Recherche & Faktencheck",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "about": "Gemeinnütziges Recherchezentrum mit Faktencheck",
+   "deep": true,
+   "feeds": [
+    "https://correctiv.org/feed/"
+   ],
+   "domains": [
+    "correctiv.org"
+   ],
+   "per_feed": 12
+  },
+  {
+   "id": "destatis",
+   "name": "Statistisches Bundesamt",
+   "cat": "einordnen",
+   "type": "Amtliche Statistik",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wirtschaft",
+   "about": "Amtliche Zahlen zu Wirtschaft und Gesellschaft",
+   "deep": true,
+   "feeds": [
+    "https://www.destatis.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/Aktuell.xml"
+   ],
+   "domains": [
+    "destatis.de"
+   ],
+   "per_feed": 8
+  },
+  {
+   "id": "krautreporter",
+   "name": "Krautreporter",
+   "cat": "einordnen",
+   "type": "Konstruktiver Journalismus",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "politik",
+   "about": "Werbefreies, mitgliederfinanziertes Magazin",
+   "deep": true,
+   "feeds": [
+    "https://krautreporter.de/feeds.rss"
+   ],
+   "domains": [
+    "krautreporter.de"
+   ],
+   "per_feed": 10
+  },
+  {
+   "id": "perspective-daily",
+   "name": "Perspective Daily",
+   "cat": "einordnen",
+   "type": "Konstruktiver Journalismus",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "politik",
+   "about": "Lösungen statt nur Probleme",
+   "deep": true,
+   "feeds": [
+    "https://perspective-daily.de/article/feed/rss/public/"
+   ],
+   "domains": [
+    "perspective-daily.de"
+   ],
+   "per_feed": 10
+  },
+  {
+   "id": "kicker",
+   "name": "kicker",
+   "cat": "sport",
+   "type": "Sportmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "sport",
+   "about": "Sportmagazin, Schwerpunkt Fußball",
+   "fixed_topic": true,
+   "feeds": [
+    "https://newsfeed.kicker.de/news/aktuell"
+   ],
+   "domains": [
+    "kicker.de"
+   ]
+  },
+  {
+   "id": "sportschau",
+   "name": "Sportschau",
+   "cat": "sport",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "sport",
+   "about": "Sport in der ARD",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.sportschau.de/index~rss2.xml"
+   ],
+   "domains": [
+    "sportschau.de"
+   ]
+  },
+  {
+   "id": "11freunde",
+   "name": "11FREUNDE",
+   "cat": "sport",
+   "type": "Fußballmagazin",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "sport",
+   "about": "Magazin für Fußballkultur",
+   "fixed_topic": true,
+   "feeds": [
+    "https://11freunde.de/feed"
+   ],
+   "domains": [
+    "11freunde.de"
+   ]
+  },
+  {
+   "id": "hessenschau-sport",
+   "name": "hessenschau",
+   "cat": "sport",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "sport",
+   "about": "Sport des Hessischen Rundfunks",
+   "section": "Sport",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.hessenschau.de/sport/index.rss"
+   ]
+  },
+  {
+   "id": "hessenschau-sued",
+   "name": "hessenschau",
+   "cat": "region",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "region",
+   "about": "Regionalnachrichten des hr aus Südhessen",
+   "section": "Südhessen",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.hessenschau.de/suedhessen/index.rss"
+   ],
+   "domains": [
+    "hessenschau.de"
+   ]
+  },
+  {
+   "id": "hessenschau",
+   "name": "hessenschau",
+   "cat": "region",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "region",
+   "about": "Nachrichten aus ganz Hessen",
+   "section": "Hessen",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.hessenschau.de/index.rss"
+   ]
+  },
+  {
+   "id": "swr-mannheim",
+   "name": "SWR Aktuell",
+   "cat": "region",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "region",
+   "about": "Regionalnachrichten Rhein-Neckar",
+   "section": "Mannheim",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.swr.de/~atom/swraktuell/baden-wuerttemberg/mannheim/index.xml"
+   ],
+   "domains": [
+    "swr.de"
+   ]
+  },
+  {
+   "id": "ba",
+   "name": "Bergsträßer Anzeiger",
+   "cat": "region",
+   "type": "Regionalzeitung",
+   "country": "DE",
+   "pay": "meist Abo",
+   "on": true,
+   "topic": "region",
+   "about": "Tageszeitung für die Bergstraße, gefunden über Google und Bing News",
+   "domains": [
+    "bergstraesser-anzeiger.de"
+   ],
+   "kind": "local"
+  },
+  {
+   "id": "echo",
+   "name": "Echo",
+   "cat": "region",
+   "type": "Regionalzeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": true,
+   "topic": "region",
+   "about": "Darmstädter Echo und Regionalausgaben, gefunden über Suche",
+   "domains": [
+    "echo-online.de"
+   ],
+   "kind": "local"
+  },
+  {
+   "id": "mm",
+   "name": "Mannheimer Morgen",
+   "cat": "region",
+   "type": "Regionalzeitung",
+   "country": "DE",
+   "pay": "meist Abo",
+   "on": true,
+   "topic": "region",
+   "about": "Tageszeitung für die Rhein-Neckar-Region, gefunden über Suche",
+   "domains": [
+    "mannheimer-morgen.de"
+   ],
+   "kind": "local"
+  },
+  {
+   "id": "fupa",
+   "name": "FuPa",
+   "cat": "region",
+   "type": "Amateurfußball-Portal",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "amateur",
+   "about": "Portal für Amateurfußball, gefunden über Suche",
+   "domains": [
+    "fupa.net"
+   ],
+   "kind": "local"
+  },
+  {
+   "id": "hfv",
+   "name": "Hessischer Fußball-Verband",
+   "cat": "region",
+   "type": "Verband",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "amateur",
+   "about": "Offizielle Meldungen des HFV, gefunden über Suche",
+   "domains": [
+    "hfv-online.de"
+   ],
+   "kind": "local"
+  },
+  {
+   "id": "bbc",
+   "name": "BBC News",
+   "cat": "international",
+   "type": "Öffentlich-rechtlich",
+   "country": "UK",
+   "pay": "frei",
+   "on": false,
+   "topic": "welt",
+   "about": "Britischer öffentlich-rechtlicher Sender",
+   "lang": "en",
+   "feeds": [
+    "https://feeds.bbci.co.uk/news/world/rss.xml"
+   ],
+   "domains": [
+    "bbc.co.uk",
+    "bbc.com"
+   ]
+  },
+  {
+   "id": "guardian",
+   "name": "The Guardian",
+   "cat": "international",
+   "type": "Tageszeitung",
+   "country": "UK",
+   "pay": "frei",
+   "on": false,
+   "topic": "welt",
+   "about": "Britische Tageszeitung",
+   "lang": "en",
+   "feeds": [
+    "https://www.theguardian.com/world/rss"
+   ],
+   "domains": [
+    "theguardian.com"
+   ]
+  },
+  {
+   "id": "nyt",
+   "name": "New York Times",
+   "cat": "international",
+   "type": "Tageszeitung",
+   "country": "US",
+   "pay": "meist Abo",
+   "on": false,
+   "topic": "welt",
+   "about": "US-Tageszeitung",
+   "lang": "en",
+   "feeds": [
+    "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+   ],
+   "domains": [
+    "nytimes.com"
+   ]
+  },
+  {
+   "id": "ft",
+   "name": "Financial Times",
+   "cat": "international",
+   "type": "Wirtschaftszeitung",
+   "country": "UK",
+   "pay": "meist Abo",
+   "on": false,
+   "topic": "wirtschaft",
+   "about": "Britische Wirtschaftszeitung",
+   "lang": "en",
+   "feeds": [
+    "https://www.ft.com/rss/home/international"
+   ],
+   "domains": [
+    "ft.com"
+   ]
+  },
+  {
+   "id": "economist",
+   "name": "The Economist",
+   "cat": "international",
+   "type": "Wochenmagazin",
+   "country": "UK",
+   "pay": "meist Abo",
+   "on": false,
+   "topic": "welt",
+   "about": "Britisches Wochenmagazin",
+   "lang": "en",
+   "feeds": [
+    "https://www.economist.com/latest/rss.xml"
+   ],
+   "domains": [
+    "economist.com"
+   ],
+   "per_feed": 15
+  },
+  {
+   "id": "ars",
+   "name": "Ars Technica",
+   "cat": "international",
+   "type": "Fachmedium",
+   "country": "US",
+   "pay": "frei",
+   "on": false,
+   "topic": "tech",
+   "about": "US-Technikmagazin",
+   "fixed_topic": true,
+   "lang": "en",
+   "feeds": [
+    "https://feeds.arstechnica.com/arstechnica/index"
+   ],
+   "domains": [
+    "arstechnica.com"
+   ]
+  },
+  {
+   "id": "mittr",
+   "name": "MIT Technology Review",
+   "cat": "international",
+   "type": "Fachmedium",
+   "country": "US",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "tech",
+   "about": "Technologie-Magazin des MIT",
+   "fixed_topic": true,
+   "lang": "en",
+   "feeds": [
+    "https://www.technologyreview.com/feed/"
+   ],
+   "domains": [
+    "technologyreview.com"
+   ]
+  },
+  {
+   "id": "quanta",
+   "name": "Quanta Magazine",
+   "cat": "international",
+   "type": "Wissenschaftsjournalismus",
+   "country": "US",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Mathematik, Physik und Biologie verständlich erklärt",
+   "fixed_topic": true,
+   "deep": true,
+   "lang": "en",
+   "feeds": [
+    "https://www.quantamagazine.org/feed/"
+   ],
+   "domains": [
+    "quantamagazine.org"
+   ]
+  },
+  {
+   "id": "owid",
+   "name": "Our World in Data",
+   "cat": "international",
+   "type": "Daten & Forschung",
+   "country": "UK",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Daten zu globalen Entwicklungen, Universität Oxford",
+   "fixed_topic": true,
+   "deep": true,
+   "lang": "en",
+   "feeds": [
+    "https://ourworldindata.org/atom.xml"
+   ],
+   "domains": [
+    "ourworldindata.org"
+   ]
+  },
+  {
+   "id": "conversation",
+   "name": "The Conversation",
+   "cat": "international",
+   "type": "Wissenschaft",
+   "country": "INT",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Forschende schreiben über ihr Fachgebiet",
+   "deep": true,
+   "lang": "en",
+   "feeds": [
+    "https://theconversation.com/global/articles.atom"
+   ],
+   "domains": [
+    "theconversation.com"
+   ],
+   "per_feed": 15
+  }
+ ],
+ "aliases": {
+  "Bergsträsser Anzeiger": "Bergsträßer Anzeiger",
+  "hessenschau.de": "hessenschau",
+  "FuPa ⚽️": "FuPa",
+  "Echo Online": "Echo Online"
+ },
+ "google_news": {
+  "_hinweis": "Suchanfragen über Google News und Bing News. Es kommen nur Artikel der unten erlaubten Seiten in den Feed.",
+  "bing": true,
+  "domains": [
+   "bergstraesser-anzeiger.de",
+   "echo-online.de",
+   "mannheimer-morgen.de",
+   "hessenschau.de",
+   "fupa.net",
+   "hfv-online.de",
+   "faz.net",
+   "fr.de",
+   "swr.de"
   ],
-
-  "wikipedia": true
+  "queries": [
+   {
+    "q": "Kreisoberliga Bergstraße",
+    "topic": "amateur",
+    "league": "kol"
+   },
+   {
+    "q": "\"Kreisliga A\" Bergstraße Fußball",
+    "topic": "amateur",
+    "league": "kla"
+   },
+   {
+    "q": "Gruppenliga Darmstadt Fußball",
+    "topic": "amateur",
+    "league": "gl"
+   },
+   {
+    "q": "site:bergstraesser-anzeiger.de Lokalsport Fußball",
+    "topic": "amateur"
+   },
+   {
+    "q": "site:echo-online.de Gruppenliga",
+    "topic": "amateur",
+    "league": "gl"
+   },
+   {
+    "q": "site:bergstraesser-anzeiger.de Bergstraße",
+    "topic": "region"
+   }
+  ]
+ },
+ "leagues": [
+  {
+   "id": "kol",
+   "name": "Kreisoberliga Bergstraße",
+   "short": "Kreisoberliga",
+   "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-124.html",
+   "keywords": [
+    "kreisoberliga",
+    "kol"
+   ]
+  },
+  {
+   "id": "kla",
+   "name": "Kreisliga A Bergstraße",
+   "short": "Kreisliga A",
+   "hessenschau": "",
+   "link": "https://www.google.com/search?q=Kreisliga+A+Bergstra%C3%9Fe+Tabelle",
+   "keywords": [
+    "kreisliga a",
+    "a-liga"
+   ]
+  },
+  {
+   "id": "gl",
+   "name": "Gruppenliga Darmstadt",
+   "short": "Gruppenliga",
+   "hessenschau": "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-104.html",
+   "keywords": [
+    "gruppenliga"
+   ]
+  }
+ ],
+ "wikipedia": true
 }

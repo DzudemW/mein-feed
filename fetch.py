@@ -44,7 +44,7 @@ UA_BROWSER = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like G
 UA_WIKI = "MeinFeed/2.0 (privater Nachrichtenleser auf GitHub Actions)"
 NOW = datetime.now(timezone.utc)
 ENRICH_LIMIT = 180          # höchstens so viele Artikelseiten pro Lauf nach Bild/Teaser durchsuchen
-PER_FEED = 25               # höchstens so viele Meldungen pro Feed
+PER_FEED = 20               # höchstens so viele Meldungen pro Feed (pro Quelle mit per_feed änderbar)
 ALIASES = {}                # andere Schreibweisen von Zeitungsnamen (aus sources.json)
 
 
@@ -306,6 +306,8 @@ PATH_RULES = [
     ("/kultur", "kultur"), ("/feuilleton", "kultur"),
     ("/panorama", "panorama"), ("/gesellschaft", "panorama"), ("/vermischtes", "panorama"), ("/leben", "panorama"),
     ("/inland", "politik"), ("/politik", "politik"), ("/deutschland", "politik"),
+    ("/world", "welt"), ("/business", "wirtschaft"), ("/technology", "tech"), ("/science", "wissen"),
+    ("/environment", "wissen"), ("/culture", "kultur"), ("/politics", "welt"),
 ]
 KEYWORDS = {
     "tech": ["künstliche intelligenz", " ki ", "ki-", "openai", "anthropic", "chatgpt", "nvidia", "software", "cyber",
@@ -407,9 +409,10 @@ def fetch_source(src):
     raise last or ValueError("keine Feed-Adresse")
 
 
-def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
+def build_items(src, rows, kind, max_age_h, gn=None, allowed=None, by_domain=None):
     items = []
-    for r in rows[:PER_FEED * (3 if gn else 1)]:
+    per = src.get("per_feed", PER_FEED)
+    for r in rows[:per * (3 if gn is not None else 1)]:
         link = (r["link"] or "").strip()
         if not link.startswith(("http://", "https://")):
             continue
@@ -420,19 +423,23 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
             real = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query).get("url", [""])[0]
             if real.startswith("http"):
                 link = real
-        source, domain = src.get("name", ""), domain_of(link)
+        source, domain, sid, cat = src.get("name", ""), domain_of(link), src.get("id", ""), src
         if gn is not None:
             source = clean(r.get("source")) or ""
             domain = domain_of(r.get("source_url") or "") or domain_of(link)
             if not domain or not any(domain == d or domain.endswith("." + d) for d in allowed):
                 continue
+            cat = next((c for d, c in (by_domain or {}).items() if domain == d or domain.endswith("." + d)), None)
+            if not cat:
+                continue
+            sid = cat["id"]
             if source and title.endswith(" - " + source):
                 title = title[: -len(source) - 3].strip()
             elif " - " in title:
                 head, tail = title.rsplit(" - ", 1)
                 if len(tail) < 45:
                     title = head.strip()
-            source = ALIASES.get(source, source) or domain
+            source = cat.get("name") or ALIASES.get(source, source) or domain
         d = when(r["date"])
         if d and NOW - d > timedelta(hours=max_age_h):
             continue
@@ -444,10 +451,12 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
         text = title + " " + summary
         topic_default = (gn or src).get("topic", "politik")
         topic = classify(link, text, topic_default, fixed=bool(gn is not None or src.get("fixed_topic")))
-        depth = bool(src.get("depth")) or bool(DEPTH_RE.search(title)) or bool(
+        if src.get("lang", "de") != "de" and topic == "politik":
+            topic = "welt"
+        depth = bool(src.get("deep") or src.get("depth")) or bool(DEPTH_RE.search(title)) or bool(
             re.search(r"/(analyse|hintergrund|faktenfinder|faq|erklaer)", link.lower()))
-        items.append({
-            "id": item_id(link), "source": source, "domain": domain, "topic": topic,
+        it = {
+            "id": item_id(link), "sid": sid, "source": source, "domain": domain, "topic": topic,
             "league": (gn or {}).get("league", ""), "kind": kind,
             "q_topic": (gn or {}).get("topic", ""), "q_league": (gn or {}).get("league", ""),
             "q_precise": gn is not None and "site:" not in gn.get("q", ""),
@@ -455,7 +464,12 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None):
             "img": norm_img(r.get("img"), link),
             "ts": int((d or NOW).timestamp() * 1000), "dated": bool(d),
             "depth": depth,
-        })
+        }
+        if src.get("section"):
+            it["sec"] = src["section"]
+        if src.get("lang", "de") != "de":
+            it["lang"] = src["lang"]
+        items.append(it)
     return items
 
 
@@ -1001,7 +1015,33 @@ def knowledge():
                                   "extract": clean(p.get("extract"), 500)}))
     picks.sort(key=lambda x: (-x[0], x[1]))
     cards += [c for _, _, c in picks[:4]]
+    try:
+        cards += did_you_know()
+    except Exception as e:  # noqa: BLE001
+        log("  Wikipedia Schon gewusst:", e)
     return cards
+
+
+def did_you_know():
+    """„Schon gewusst?“ von der Hauptseite der deutschsprachigen Wikipedia."""
+    u = ("https://de.wikipedia.org/w/api.php?action=parse&page=Wikipedia:Hauptseite&prop=text"
+         "&format=json&formatversion=2")
+    page = wiki_json(u)["parse"]["text"]
+    i = page.find("Schon gewusst")
+    if i < 0:
+        return []
+    m = re.search(r"<ul>(.*?)</ul>", page[i:i + 20000], re.S)
+    if not m:
+        return []
+    out = []
+    for li in re.findall(r"<li>(.*?)</li>", m.group(1), re.S):
+        link = re.search(r'<b>\s*<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li) or re.search(r'<a href="(/wiki/[^"#]+)"[^>]*>(.*?)</a>', li)
+        text = clean(li, 400)
+        if not link or len(text) < 20:
+            continue
+        out.append({"type": "wusstest", "kicker": "Schon gewusst?", "title": clean(link.group(2)), "text": text,
+                    "url": "https://de.m.wikipedia.org" + html.unescape(link.group(1)), "img": ""})
+    return out[:4]
 
 
 # ───────────────────────── Hauptablauf ─────────────────────────
@@ -1063,7 +1103,12 @@ def main():
     conf = json.load(open(CONF_PATH, encoding="utf-8"))
     ALIASES.update(conf.get("aliases", {}))
     ages = conf.get("max_age_hours", {})
-    age_news, age_local = ages.get("news", 72), ages.get("local", 336)
+    age_news, age_local, age_deep = ages.get("news", 72), ages.get("local", 336), ages.get("deep", 504)
+    catalog = conf.get("sources", [])
+    by_domain = {}
+    for c in sorted(catalog, key=lambda c: c.get("kind") != "local"):  # Lokalquellen zuerst
+        for d in c.get("domains", []):
+            by_domain.setdefault(d, c)
     prev = load_prev()
     prev_items = {}
     for i in prev.get("items", []):
@@ -1074,14 +1119,15 @@ def main():
     status, items = [], []
 
     def job_source(src):
-        label = src.get("label") or src["name"]
+        label = src["name"] + (" · " + src["section"] if src.get("section") else "")
         try:
             rows, used = fetch_source(src)
             kind = src.get("kind", "news")
-            got = build_items(src, rows, kind, age_local if kind == "local" else age_news)
-            return src, got, {"name": label, "ok": True, "n": len(got), "feed": used}
+            age = age_deep if src.get("deep") else (age_local if kind == "local" else age_news)
+            got = build_items(src, rows, kind, age)
+            return src, got, {"id": src["id"], "name": label, "ok": True, "n": len(got), "feed": used}
         except Exception as e:  # noqa: BLE001
-            return src, [], {"name": label, "ok": False, "n": 0, "err": str(e)[:160]}
+            return src, [], {"id": src["id"], "name": label, "ok": False, "n": 0, "err": str(e)[:160]}
 
     gn = conf.get("google_news") or {}
     allowed = [d.lower() for d in gn.get("domains", [])]
@@ -1092,7 +1138,7 @@ def main():
         try:
             data, _, _ = get(url, timeout=25)
             rows = parse_feed(data)
-            got = build_items({"name": engine}, rows, "local", age_local, gn=q, allowed=allowed)
+            got = build_items({"name": engine}, rows, "local", age_local, gn=q, allowed=allowed, by_domain=by_domain)
             return q, got, {"name": name, "ok": True, "n": len(got), "raw": len(rows)}
         except Exception as e:  # noqa: BLE001
             return q, [], {"name": name, "ok": False, "n": 0, "err": str(e)[:160]}
@@ -1109,7 +1155,7 @@ def main():
 
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=10) as ex:
-        f_src = [ex.submit(job_source, s) for s in conf.get("sources", [])]
+        f_src = [ex.submit(job_source, s) for s in catalog if s.get("feeds")]
         f_gn = [ex.submit(job_gn, q) for q in gn.get("queries", [])]
         if gn.get("bing", True):
             f_gn += [ex.submit(job_gn, q, "Bing") for q in gn.get("queries", [])]
@@ -1122,7 +1168,7 @@ def main():
                 # Ausfall: letzte Meldungen dieser Quelle behalten
                 old = [dict(i) for i in prev_items.values()
                        if i.get("feedname") == st["name"] and NOW.timestamp() * 1000 - i.get("ts", 0)
-                       < (age_local if i.get("kind") == "local" else age_news) * 3.6e6]
+                       < (age_deep if i.get("depth") else age_local if i.get("kind") == "local" else age_news) * 3.6e6]
                 st["kept"] = len(old)
                 got = old
                 log("FEHLER", st["name"], st.get("err"), "→ behalte", len(old))
@@ -1240,7 +1286,9 @@ def main():
 
     cluster(items)
     items.sort(key=lambda i: -i["ts"])
-    items = items[:400]
+    deep = [i for i in items if i["depth"]][:220]
+    rest = [i for i in items if not i["depth"]][:1000]
+    items = sorted(deep + rest, key=lambda i: -i["ts"])
     for it in items:
         for k in ("dated", "q_topic", "q_league", "q_precise"):
             it.pop(k, None)
@@ -1254,6 +1302,9 @@ def main():
         "items": items, "football": football, "knowledge": cards,
         "knowledge_day": NOW.astimezone(BERLIN).strftime("%Y-%m-%d"),
         "leagues": [{"id": lg["id"], "name": lg["name"], "short": lg.get("short", lg["name"])} for lg in leagues_conf],
+        "categories": conf.get("categories", []),
+        "sources": [{k: v for k, v in c.items() if k not in ("feeds", "site", "domains", "per_feed", "fixed_topic")}
+                    for c in catalog],
         "status": status,
     }
     with open(os.path.join(OUT, "feed.json"), "w", encoding="utf-8") as fh:
