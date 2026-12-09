@@ -1034,7 +1034,8 @@ def wiki_plain(t):
 
 def did_you_know():
     """„Schon gewusst?“ der deutschsprachigen Wikipedia, aus dem Quelltext der Hauptseiten-Vorlage."""
-    for title in ("Wikipedia:Hauptseite/Schon_gewusst", "Wikipedia:Hauptseite/Schon gewusst"):
+    wd = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"][NOW.astimezone(BERLIN).weekday()]
+    for title in ("Wikipedia:Hauptseite/Schon gewusst/" + wd, "Wikipedia:Hauptseite/Schon_gewusst"):
         u = "https://de.wikipedia.org/w/index.php?" + urllib.parse.urlencode({"title": title, "action": "raw"})
         try:
             data, _, _ = get(u, ua=UA_WIKI, timeout=20)
