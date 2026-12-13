@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: [tools/**, android-app/**, .github/workflows/android.yml, .github/workflows/quellen-pruefen.yml]
+    paths-ignore: [tools/**, android-app/**, .github/workflows/android.yml, .github/workflows/quellen-pruefen.yml, "*.md"]
 
 permissions:
   contents: write

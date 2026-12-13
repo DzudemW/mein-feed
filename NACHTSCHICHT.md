@@ -1,0 +1,51 @@
+# Nachtschicht 13./14.12.2026 – STAND
+
+Hartes Ende: Mo 14.12., 06:45 Uhr. Ab 06:30 nur noch Abschlussbericht.
+Sicherungspunkt: Branch `vor-nachtschicht` (= main vor der Nachtschicht, Commit de401ed).
+Zurück dorthin, falls etwas schiefgeht: auf GitHub den Branch `vor-nachtschicht` nach `main` übernehmen oder mich bitten.
+
+## Ziel
+Mein Feed: persönlicher, lernender Nachrichtenfeed wie Google News, nur renommierte Quellen,
+der klüger macht statt zum Doomscrolling verleitet. Android-App plus Web-App, automatisch über GitHub.
+
+## Bestandsaufnahme (Paket 1)
+| Baustein | Stand |
+|---|---|
+| Feed-Bau | `fetch.py` (Python-Standardbibliothek) in `.github/workflows/feed.yml`, stündlich 6–24 Uhr, veröffentlicht auf GitHub Pages ohne Commits |
+| Quellen | `sources.json`: 68 Quellen in 8 Kategorien, 30 standardmäßig an, dazu Lokalsuche über Google News und Bing News |
+| Letzter Lauf | 1.017 Meldungen, 890 mit Bild, 75 von 78 Abrufen ok (FAZ leitet um, eine Bing-Suche lieferte HTML) |
+| Fußball | hessenschau.de: Kreisoberliga Bergstraße und Gruppenliga Darmstadt mit Ergebnissen, nächsten Spielen, Tabelle. Kreisliga A: nur Berichte, keine Tabelle |
+| Web-App | `docs/` (index.html, app.css, app.js, sw.js, manifest.json): Einführung, Für dich, Schlagzeilen, Bergstraße, Wissen, Gemerkt, Quellen, Themen, Gelernt |
+| Android-App | `android-app/` (Capacitor 7), Bau in `.github/workflows/android.yml`, Release 1.0.1. Oberfläche kommt live von GitHub Pages |
+| Lernen | Thompson-Sampling über Themen und Zeitungen, Stichwort-Gewichte, Lesezeit, Überspringen, „Warum sehe ich das?“, alles lokal im Gerät |
+| Klüger | Briefing mit Ende, Wissensleiste (Wikipedia: Artikel des Tages, Schon gewusst, Heute vor …), Hintergrund per Wikipedia, Wissensspeicher mit Erinnerungen, Lese-Pause |
+| Werkzeuge | `tools/quellen_pruefen.py` + Workflow „Quellen prüfen“ testet Kandidaten auf GitHub |
+
+### Zielarchitektur
+Statische Seite auf GitHub Pages + `feed.json`, gebaut per GitHub Action mehrmals täglich. Kein Server, keine Kosten, keine Schlüssel.
+Die Android-App ist eine dünne Hülle (Capacitor) um dieselbe Seite; installierbar ist die Seite zusätzlich als PWA.
+Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (localStorage), nichts im öffentlichen Repo.
+
+## Backlog (priorisiert)
+1. [x] Bestandsaufnahme und Zielarchitektur
+2. [ ] Pipeline robuster: FAZ-Umleitung (Cookies), Bing-HTML abfangen, Tests für fetch.py mit Testdaten, Test-Workflow
+3. [ ] Kreisliga A Bergstraße: Tabelle finden (hessenschau-Seiten durchsuchen), sonst Ergebnisse aus Berichten
+4. [ ] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit prüfen
+5. [ ] PWA: Offline-Seite, Installieren-Knopf, Manifest mit Verknüpfungen, Lighthouse-Lauf als Workflow
+6. [ ] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
+7. [ ] Lokalfußball mit Bildern: Bing-Vorschaubilder, Vereinsfarben statt leerer Fläche
+8. [ ] Klüger: „Für heute fertig“-Abschluss, kurze Zusammenfassung je Geschichte aus mehreren Teasern
+9. [ ] Qualität: Dubletten-Feinschliff, Leistung, Barrierefreiheit
+
+## Erledigt
+- 23:05 Wecker per send_later geplant (stündlich um :35 bis 05:35)
+- 23:08 Sicherungs-Branch `vor-nachtschicht` (Tags lässt der Zugang nicht zu)
+- 23:10 Paket 1: Bestandsaufnahme
+
+## Annahmen
+- `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
+- „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.
+- Änderungen gehen nach Test direkt auf main, weil die Seite nach jedem Push funktionieren muss und ich vorher lokal prüfe.
+
+## Fragen an dich (morgen)
+- (noch keine)
