@@ -30,7 +30,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 1. [x] Bestandsaufnahme und Zielarchitektur
 2. [x] Pipeline robuster: FAZ-Umleitung (Cookies), Tests für fetch.py (12) und Web-App (alle Ansichten), Test-Workflow
 3. [ ] Kreisliga A Bergstraße: Tabelle finden (hessenschau-Seiten durchsuchen), sonst Ergebnisse aus Berichten
-4. [ ] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit prüfen
+4. [x] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit geprüft
 5. [ ] PWA: Offline-Seite, Installieren-Knopf, Manifest mit Verknüpfungen, Lighthouse-Lauf als Workflow
 6. [ ] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
 7. [ ] Lokalfußball mit Bildern: Bing-Vorschaubilder, Vereinsfarben statt leerer Fläche
@@ -41,6 +41,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:05 Wecker per send_later geplant (stündlich um :35 bis 05:35)
 - 23:08 Sicherungs-Branch `vor-nachtschicht` (Tags lässt der Zugang nicht zu)
 - 23:10 Paket 1: Bestandsaufnahme
+- 23:25 Paket 3: FAZ repariert (Adresse ohne Schrägstrich am Ende umgeht deren Bot-Schutz), neue Kategorie Kultur (Perlentaucher, SZ Kultur), Gesundheit (tagesschau Gesundheit, Deutsches Ärzteblatt): 72 Quellen, 32 an. `QUELLEN.md` zum Abhaken, erzeugt von `tools/quellen_liste.py`. Quellenprüfung zeigt jetzt Umleitungsketten.
 - 23:15 Paket 2: Cookie-Unterstützung (FAZ leitete im Kreis um), `tools/test_fetch.py` (12 Tests: Feed-Formate, Bilder, Cookie-Umleitung, Feed-Suche, Google/Bing, Lokal-Einordnung, Bündeln, Fußball, Schon gewusst, Katalog), `tools/test_app.py` (Chrome öffnet alle 12 Ansichten hell/dunkel), Workflow `Tests` bei jedem Push
 
 ## Annahmen
@@ -49,4 +50,4 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - Änderungen gehen nach Test direkt auf main, weil die Seite nach jedem Push funktionieren muss und ich vorher lokal prüfe.
 
 ## Fragen an dich (morgen)
-- (noch keine)
+1. Quellen: Bitte `QUELLEN.md` durchgehen. Welche Häkchen sollen anders sein? (a) passt so, (b) weniger überregionale Zeitungen, (c) mehr Englisch/International, (d) eigene Liste

@@ -27,6 +27,10 @@
    "name": "Wissen"
   },
   {
+   "id": "kultur",
+   "name": "Kultur"
+  },
+  {
    "id": "sport",
    "name": "Sport"
   },
@@ -154,7 +158,7 @@
    "topic": "politik",
    "about": "Frankfurter Allgemeine Zeitung",
    "feeds": [
-    "https://www.faz.net/rss/aktuell/"
+    "https://www.faz.net/rss/aktuell"
    ],
    "domains": [
     "faz.net"
@@ -607,7 +611,7 @@
    "section": "Wissen",
    "fixed_topic": true,
    "feeds": [
-    "https://www.faz.net/rss/aktuell/wissen/"
+    "https://www.faz.net/rss/aktuell/wissen"
    ]
   },
   {
@@ -683,6 +687,41 @@
     "riffreporter.de",
     "riff.media"
    ]
+  },
+  {
+   "id": "tagesschau-gesundheit",
+   "name": "tagesschau",
+   "cat": "wissen",
+   "type": "Öffentlich-rechtlich",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wissen",
+   "about": "Gesundheitsressort der tagesschau",
+   "section": "Gesundheit",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.tagesschau.de/wissen/gesundheit/index~rss2.xml"
+   ]
+  },
+  {
+   "id": "aerzteblatt",
+   "name": "Deutsches Ärzteblatt",
+   "cat": "wissen",
+   "type": "Fachmedium",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "about": "Fachzeitschrift der Ärzteschaft, Medizin und Gesundheitspolitik",
+   "fixed_topic": true,
+   "feeds": [
+    "https://www.aerzteblatt.de/rss/news.asp"
+   ],
+   "domains": [
+    "aerzteblatt.de"
+   ],
+   "per_feed": 12
   },
   {
    "id": "bpb",
@@ -847,6 +886,42 @@
     "perspective-daily.de"
    ],
    "per_feed": 10
+  },
+  {
+   "id": "perlentaucher",
+   "name": "Perlentaucher",
+   "cat": "kultur",
+   "type": "Kulturmagazin",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "kultur",
+   "about": "Was die großen Feuilletons heute schreiben, und Bücherschau",
+   "fixed_topic": true,
+   "deep": true,
+   "feeds": [
+    "https://www.perlentaucher.de/index.rss"
+   ],
+   "domains": [
+    "perlentaucher.de"
+   ],
+   "per_feed": 10
+  },
+  {
+   "id": "sz-kultur",
+   "name": "Süddeutsche Zeitung",
+   "cat": "kultur",
+   "type": "Tageszeitung",
+   "country": "DE",
+   "pay": "teilweise",
+   "on": false,
+   "topic": "kultur",
+   "about": "Kulturressort der SZ",
+   "section": "Kultur",
+   "fixed_topic": true,
+   "feeds": [
+    "https://rss.sueddeutsche.de/rss/Kultur"
+   ]
   },
   {
    "id": "kicker",
