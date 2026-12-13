@@ -1,0 +1,61 @@
+# CLAUDE.md – Mein Feed
+
+Persönlicher, lernender Nachrichtenfeed wie Google News: nur renommierte Quellen, Amateurfußball Bergstraße,
+Wissenskarten von Wikipedia. Ziel des Nutzers: Doomscrolling in etwas verwandeln, das klüger macht.
+Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com/DzudemW/mein-feed/releases/latest
+
+## Aufbau
+
+| Pfad | Zweck |
+| --- | --- |
+| `fetch.py` | Baut `docs/feed.json`: Feeds, Google-/Bing-News für Lokalsport, hessenschau-Tabellen, Wikipedia. Nur Python-Standardbibliothek. Einstieg `main()` (ca. Zeile 1120) |
+| `sources.json` | Quellenkatalog: `categories`, `sources` (68, `on` = standardmäßig aktiv), `aliases`, `google_news`, `leagues`, `max_age_hours`, `wikipedia` |
+| `docs/` | Die App (statisch, ohne Build-Schritt): `index.html`, `app.js` (Logik, Lernen, localStorage-Schlüssel `meinfeed-v2`), `app.css`, `sw.js`, `manifest.json` |
+| `android-app/` | Capacitor-7-Hülle; lädt die Oberfläche live von GitHub Pages |
+| `tools/` | `quellen_pruefen.py` + `kandidaten.json`: neue Quellen testen |
+| `.github/workflows/feed.yml` | Feed bauen und auf Pages veröffentlichen (Zeitplan 06–24 Uhr stündlich, bei Push, auf Abruf) |
+| `.github/workflows/android.yml` | APK bauen, signieren, als Release veröffentlichen (bei Änderung in `android-app/`) |
+| `.github/workflows/quellen-pruefen.yml` | Kandidaten testen (bei Änderung in `tools/`) |
+
+## Befehle
+
+```bash
+python3 -m py_compile fetch.py tools/quellen_pruefen.py      # Syntax prüfen
+python3 -m json.tool sources.json > /dev/null                # JSON prüfen
+node --check docs/app.js                                     # JS-Syntax prüfen (falls node da ist)
+grep -n '^def ' fetch.py                                     # Funktionsübersicht statt ganze Datei lesen
+gh workflow run feed.yml -R DzudemW/mein-feed                # Feed sofort neu bauen
+gh run list -R DzudemW/mein-feed -L 5                        # letzte Läufe
+gh run view <id> -R DzudemW/mein-feed --log | grep -E 'FEHLER|ok ' | tail -40   # Abruf-Status je Quelle
+```
+
+Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist gesperrt: dann nicht lokal
+`fetch.py` laufen lassen, sondern pushen bzw. `feed.yml` starten und das Protokoll lesen.
+
+## Harte Regeln
+
+1. **Repo ist öffentlich.** Keine persönlichen Daten, Tokens, Schlüssel oder Bewertungen einchecken. Alles
+   Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (localStorage).
+2. **Nur renommierte Quellen.** Neue Quelle erst in `tools/kandidaten.json` eintragen und mit „Quellen prüfen“
+   testen, dann in `sources.json` aufnehmen.
+3. **Keine Abhängigkeiten:** Python nur Standardbibliothek, App ohne Framework und ohne Build-Schritt.
+4. **`main` muss immer laufen:** jeder Push auf `main` startet `feed.yml` (außer `tools/**`, `android-app/**`,
+   `*.md`) und veröffentlicht sofort. Vor jedem Push die Prüfbefehle oben ausführen.
+5. **Keine Commits aus dem Feed-Lauf.** `docs/feed.json`, `docs/capacitor.js`, `docs/fonts/` sind in `.gitignore`.
+   Einzige Ausnahme: leerer Keep-alive-Commit alle 45 Tage (sonst pausiert GitHub den Zeitplan).
+6. **`__BUILD__` nicht ersetzen** (in `index.html`, `app.js`, `sw.js`): setzt der Workflow für Cache-Busting.
+7. **Android-Signierschlüssel** liegt nur im Actions-Cache `android-signing-v1`. Cache-Key nie ändern, Schlüssel nie
+   neu erzeugen, Schritt „Signierschlüssel aktiv halten“ in `feed.yml` nicht entfernen: sonst lassen sich
+   App-Updates nicht mehr installieren.
+8. **Parallele Sessions möglich:** vor jedem Push `git pull --rebase`; kleine Commits, deutsche Commit-Texte.
+9. **Kein Claude-Kontingent im Betrieb:** keine Claude-Zeitpläne für den Feed; alles läuft auf GitHub.
+10. Sprache in App, Doku und Commits: Deutsch.
+
+## Gut zu wissen
+
+- GitHub führt den stündlichen Zeitplan oft nur 1–2× am Tag aus (gemessen 09.–13.12.). Für Aktualität hilft
+  nur ein externer Auslöser (`workflow_dispatch`), siehe Empfehlungen im STAND-Dokument der Nachtschicht.
+- Fällt eine Quelle aus, übernimmt `fetch.py` ihre letzten Meldungen aus dem veröffentlichten `feed.json` (`PREV_URL`).
+- Fußball: hessenschau.de-Tabellen für Kreisoberliga Bergstraße und Gruppenliga Darmstadt (`leagues`);
+  Kreisliga A nur über Berichte.
+- Große Dateien gezielt lesen: `fetch.py` 59 KB, `docs/app.js` 78 KB, `sources.json` 27 KB.
