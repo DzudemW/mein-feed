@@ -79,7 +79,8 @@ def main():
     json.dump(testfeed(), open(os.path.join(tmp, "feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
     json.dump({"versionCode": 0}, open(os.path.join(tmp, "app.json"), "w"))
     page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
-    cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}}}
+    cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}},
+             "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -88,9 +89,12 @@ def main():
     port, failed = srv.server_address[1], 0
     for name, state in cases.items():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
-        html = html.replace("</body>", (STEPS if state.get("onboarded") else "<script>setTimeout(()=>{document.title=__err.length?'FEHLER '+__err.join(' | '):'OK Einführung';},1500)</script>") + "</body>")
+        if state.get("_query"):  # Start über einen Kurzbefehl des Startbildschirms
+            html = html.replace("</body>", "<script>setTimeout(()=>{const v=__mf.VIEW;document.title=__err.length?'FEHLER '+__err.join(' | '):(v==='region'&&history.state.view==='region'?'OK Kurzbefehl öffnet '+v:'FEHLER Ansicht '+v);},1500)</script></body>")
+        else:
+            html = html.replace("</body>", (STEPS if state.get("onboarded") else "<script>setTimeout(()=>{document.title=__err.length?'FEHLER '+__err.join(' | '):'OK Einführung';},1500)</script>") + "</body>")
         open(os.path.join(tmp, "t_%s.html" % name), "w", encoding="utf-8").write(html)
-        url = "http://127.0.0.1:%d/t_%s.html" % (port, name)
+        url = "http://127.0.0.1:%d/t_%s.html%s" % (port, name, state.get("_query", ""))
         args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=412,915", "--virtual-time-budget=15000"]
         out = subprocess.run(args + ["--dump-dom", url], capture_output=True, text=True, timeout=120).stdout
         title = out.split("<title>", 1)[-1].split("</title>", 1)[0] if "<title>" in out else "keine Ausgabe"

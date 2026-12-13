@@ -1,0 +1,48 @@
+name: Lighthouse
+
+# Misst Ladezeit, Barrierefreiheit und Best Practices der veröffentlichten Seite (Handy-Profil).
+# Ergebnis steht in der Zusammenfassung des Laufs; der vollständige Bericht liegt als Artefakt bei.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 * * 1"   # montags früh
+
+permissions:
+  contents: read
+
+jobs:
+  messen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Lighthouse ausführen
+        run: |
+          npx -y lighthouse@12 "https://dzudemw.github.io/mein-feed/" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --chrome-flags="--headless=new --no-sandbox" \
+            --output=json --output=html --output-path=./bericht --quiet
+      - name: Ergebnis zusammenfassen
+        run: |
+          python3 - <<'PY'
+          import json, os
+          r = json.load(open("bericht.report.json"))
+          names = {"performance": "Ladezeit", "accessibility": "Barrierefreiheit", "best-practices": "Best Practices", "seo": "Auffindbarkeit"}
+          lines = ["## Lighthouse (Handy)", "", "| Bereich | Punkte |", "| --- | --- |"]
+          for k, v in r["categories"].items():
+              lines.append("| %s | %d |" % (names.get(k, k), round((v["score"] or 0) * 100)))
+          a = r["audits"]
+          lines += ["", "| Messwert | Wert |", "| --- | --- |"]
+          for k in ("first-contentful-paint", "largest-contentful-paint", "total-blocking-time", "cumulative-layout-shift", "speed-index"):
+              if k in a:
+                  lines.append("| %s | %s |" % (a[k]["title"], a[k].get("displayValue", "")))
+          bad = [x for x in a.values() if x.get("score") is not None and x["score"] < 0.9 and x.get("scoreDisplayMode") in ("binary", "numeric", "metricSavings")]
+          if bad:
+              lines += ["", "**Verbesserungen:**", ""] + ["- %s %s" % (x["title"], x.get("displayValue", "")) for x in bad[:25]]
+          text = "\n".join(lines)
+          print(text)
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-bericht
+          path: bericht.report.html

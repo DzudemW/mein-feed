@@ -1,13 +1,25 @@
 {
+  "id": "./",
   "name": "Mein Feed",
   "short_name": "Mein Feed",
   "description": "Persönlicher Nachrichtenfeed aus renommierten Quellen, der mitlernt und klüger macht",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
   "background_color": "#f3f4f7",
   "theme_color": "#4f46e5",
   "lang": "de",
+  "dir": "ltr",
+  "categories": [
+    "news",
+    "education"
+  ],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "icon-192.png",
@@ -29,6 +41,60 @@
       "src": "icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Schlagzeilen",
+      "short_name": "Schlagzeilen",
+      "description": "Was heute wichtig ist",
+      "url": "./?v=head",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Region und Fußball",
+      "short_name": "Region",
+      "description": "Bergstraße, Kreisoberliga, Kreisliga A, Gruppenliga",
+      "url": "./?v=region",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Wissen",
+      "short_name": "Wissen",
+      "description": "Wissenskarten und Hintergründe",
+      "url": "./?v=learn",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Gemerkt",
+      "short_name": "Gemerkt",
+      "description": "Später lesen",
+      "url": "./?v=saved",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

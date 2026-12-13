@@ -123,6 +123,9 @@ function followMatchers() { const out = [], b = '(?:^|[^a-zäöüß0-9])';
 
 /* ═════════════ Daten und Rangfolge ═════════════ */
 let D = null, ALL = [], ITEMS = [], BYID = new Map(), CAT = new Map(), RANK = null, loadErr = false, loadedAt = 0, bootAt = Date.now();
+let INSTALL = null;   // Chrome/Edge: Installationsangebot für die Web-App
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let VIEW = 'foryou', HEAD_TOPIC = 'all', LEAGUE = '', MORE = 0, QUERY = '', SHOW_TABLE = false, PREV_VISIT = S.lastVisit || 0, NEWCOUNT = 0;
 const JUSTDOWN = new Set();
 const srcOn = sid => { if (sid in S.src) return !!S.src[sid]; const c = CAT.get(sid); return c ? c.on !== false : true; };
@@ -466,6 +469,8 @@ function vProfile() {
       li('img', 'Bilder laden', 'Aus spart Datenvolumen', sw(S.ui.img, 'Bilder laden', v => { S.ui.img = v; save(); render(); }))),
     sec('Daten und App'),
     h('div', { class: 'group' },
+      !NATIVE && !STANDALONE && INSTALL ? li('download', 'Als App installieren', 'Startet wie eine App, auch offline', undefined, () => { INSTALL.prompt(); INSTALL.userChoice.finally(() => { INSTALL = null; render(); }); }) : null,
+      !NATIVE && !STANDALONE && !INSTALL && IOS ? li('info', 'Auf den Home-Bildschirm legen', 'In Safari unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“', null) : null,
       li('download', 'Sichern', 'Bewertungen, Quellen und Wissensspeicher exportieren', undefined, exportData),
       li('upload', 'Wiederherstellen', 'Aus einer Sicherung', undefined, importData),
       li('info', 'Abruf-Status', D ? `Letzter Abruf ${new Date(D.updated).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })} Uhr` : '', undefined, () => go('status')),
@@ -721,7 +726,13 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ═════════════ Start ═════════════ */
-history.replaceState({ view: 'foryou' }, '');
+{ // Kurzbefehle vom Startbildschirm (manifest.json → shortcuts): ./?v=region usw.
+  const v = new URLSearchParams(location.search).get('v');
+  history.replaceState({ view: 'foryou' }, '', location.pathname);
+  if (v && v !== 'foryou' && /^(head|region|learn|saved|search|profile|sources|topics|follow|learned|status)$/.test(v)) { VIEW = v; history.pushState({ view: v }, '', location.pathname); }
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; if (VIEW === 'profile') render(); });
+addEventListener('appinstalled', () => { INSTALL = null; toast('Installiert – Mein Feed liegt jetzt auf dem Startbildschirm'); });
 applyTheme(); decay();
 if (S.pending && Date.now() - S.pending.at > 3600e3) S.pending = null;
 try { const c = localStorage.getItem(CACHE); if (c) prepare(JSON.parse(c)); } catch (e) {}
@@ -734,5 +745,5 @@ if (NATIVE) {
   setTimeout(() => checkUpdate(false), 2500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 } else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mf = { get S() { return S; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
+window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
 })();

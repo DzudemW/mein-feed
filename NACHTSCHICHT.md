@@ -29,9 +29,9 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 ## Backlog (priorisiert)
 1. [x] Bestandsaufnahme und Zielarchitektur
 2. [x] Pipeline robuster: FAZ-Umleitung (Cookies), Tests für fetch.py (12) und Web-App (alle Ansichten), Test-Workflow
-3. [ ] Kreisliga A Bergstraße: Tabelle finden (hessenschau-Seiten durchsuchen), sonst Ergebnisse aus Berichten
+3. [x] Kreisliga A Bergstraße: Tabelle gesucht – gibt es bei hessenschau nicht (Frage 2), Berichte laufen weiter
 4. [x] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit geprüft
-5. [ ] PWA: Offline-Seite, Installieren-Knopf, Manifest mit Verknüpfungen, Lighthouse-Lauf als Workflow
+5. [x] PWA: Installieren-Knopf, iPhone-Hinweis, Manifest mit Kurzbefehlen, Lighthouse-Workflow (Ergebnisse auswerten → Paket 9)
 6. [ ] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
 7. [ ] Lokalfußball mit Bildern: Bing-Vorschaubilder, Vereinsfarben statt leerer Fläche
 8. [ ] Klüger: „Für heute fertig“-Abschluss, kurze Zusammenfassung je Geschichte aus mehreren Teasern
@@ -45,6 +45,8 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:13 Paket 3: FAZ repariert (Adresse ohne Schrägstrich am Ende umgeht deren Bot-Schutz), neue Kategorie Kultur (Perlentaucher, SZ Kultur), Gesundheit (tagesschau Gesundheit, Deutsches Ärzteblatt): 72 Quellen, 32 an. `QUELLEN.md` zum Abhaken, erzeugt von `tools/quellen_liste.py`. Quellenprüfung zeigt jetzt Umleitungsketten.
 - 23:16 Paket 4: Feeds werden nach Datum sortiert, bevor die Höchstzahl greift (tagesschau Gesundheit lieferte sonst 0 Meldungen, weil der Feed unsortiert ist), Test dazu (13 Tests)
 
+- 23:22 Paket 5: Kreisliga A gesucht: hessenschau.de führt nur bis Kreisoberliga (alle 54 Ligen geprüft, robots.txt beachtet). Tabelle daher weiter nur über Berichte, siehe Frage 2. Werkzeug `tools/ligen_suchen.py`
+- 23:30 Paket 6: Web-App: Kurzbefehle auf dem Startbildschirm (Schlagzeilen, Region, Wissen, Gemerkt), „Als App installieren“ in Chrome, Hinweis für iPhone (Teilen → Zum Home-Bildschirm), Manifest vervollständigt, Lighthouse-Messung als Workflow (montags + auf Abruf), Test für Kurzbefehle
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
 - „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.
@@ -52,3 +54,4 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 
 ## Fragen an dich (morgen)
 1. Quellen: Bitte `QUELLEN.md` durchgehen. Welche Häkchen sollen anders sein? (a) passt so, (b) weniger überregionale Zeitungen, (c) mehr Englisch/International, (d) eigene Liste
+2. Kreisliga A Bergstraße: Keine Tabelle bei hessenschau.de. fussball.de verschleiert Ergebnisse absichtlich, Sofascore/FuPa erlauben das Auslesen nicht. (a) nur Berichte wie jetzt (empfohlen), (b) Knopf, der die Tabelle bei fussball.de öffnet, (c) Tabelle selbst aus Berichten pflegen (aufwendig, ungenau)
