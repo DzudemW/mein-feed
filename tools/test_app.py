@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Rauchtest der Web-App: öffnet jede Ansicht in Chrome (headless) mit Testdaten und meldet JavaScript-Fehler.
+Aufruf: python3 tools/test_app.py [--shots ORDNER]   (Exit-Code 0 = keine Fehler)"""
+import functools
+import http.server
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SHOTS = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else ""
+CHROME = next((c for c in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser") if shutil.which(c)), None)
+
+
+def testfeed():
+    now = int(time.time() * 1000)
+    conf = json.load(open(os.path.join(ROOT, "sources.json"), encoding="utf-8"))
+    sources = [{k: v for k, v in s.items() if k not in ("feeds", "site", "domains", "per_feed", "fixed_topic")} for s in conf["sources"]]
+    on = [s for s in sources if s.get("on")]
+    topics = ["politik", "welt", "wirtschaft", "tech", "wissen", "sport", "kultur", "panorama", "region", "amateur"]
+    items = []
+    for n in range(60):
+        s = on[n % len(on)]
+        t = "amateur" if s["id"] in ("ba", "fupa") else topics[n % len(topics)]
+        items.append({"id": "i%d" % n, "sid": s["id"], "source": s["name"], "sec": s.get("section", ""), "domain": "example.org", "topic": t,
+                      "league": "kol" if t == "amateur" else "", "kind": "local" if t == "amateur" else "news",
+                      "title": "Testmeldung %d über %s mit einer etwas längeren Überschrift" % (n, t), "summary": "Kurzer Teaser zur Meldung %d." % n,
+                      "url": "https://example.org/%d" % n, "img": "" if n % 3 else "data:image/gif;base64,R0lGODlhAQABAAAAACw=", "ts": now - n * 1800000,
+                      "depth": n % 7 == 0, "cluster": "c%d" % (n // 2 if n < 10 else n)})
+    football = [{"id": "kol", "name": "Kreisoberliga Bergstraße", "short": "Kreisoberliga", "ok": True, "md_results": 17, "md_next": 18, "url": "https://example.org",
+                 "results": [{"d": "29.11.2026 14:30", "h": "VfL Birkenau", "g": "SSG Einhausen", "s": "3:4"}],
+                 "next": [{"d": "28.02.2027 14:30", "h": "FSV Rimbach", "g": "FC Bensheim", "s": ""}],
+                 "catchup": [{"d": "12.12.2026 14:00", "h": "TSV Aschbach", "g": "SG Reichenbach", "s": "", "md": 11}],
+                 "table": [{"p": i + 1, "t": t, "sp": 16, "s": 0, "u": 0, "n": 0, "tore": "", "diff": 10 - i, "pkt": 30 - i} for i, t in enumerate(["VfL Birkenau", "SG Reichenbach", "SSG Einhausen", "FSV Rimbach", "FC Bensheim", "TSV Aschbach", "Unter-Abtst."])]},
+                {"id": "kla", "name": "Kreisliga A Bergstraße", "short": "Kreisliga A", "ok": None, "results": [], "next": [], "table": []}]
+    knowledge = [{"type": "tfa", "kicker": "Artikel des Tages", "title": "Kloster Lorsch", "text": "Ehemalige Abtei an der Bergstraße.", "url": "https://example.org", "img": ""},
+                 {"type": "wusstest", "kicker": "Schon gewusst?", "title": "Melibokus", "text": "Höchster Berg der hessischen Bergstraße.", "url": "https://example.org", "img": ""},
+                 {"type": "heute", "kicker": "Heute vor 50 Jahren", "title": "Ereignis", "text": "1976: Ein Ereignis.", "url": "https://example.org", "img": ""},
+                 {"type": "gefragt", "kicker": "Gerade viel nachgeschlagen", "title": "Was Deutschland liest", "list": [{"title": "A", "desc": "B", "url": "https://example.org"}], "url": "https://example.org"}]
+    return {"v": 2, "updated": now, "items": items, "football": football, "knowledge": knowledge,
+            "leagues": [{"id": l["id"], "name": l["name"], "short": l["short"]} for l in conf["leagues"]],
+            "categories": conf["categories"], "sources": sources, "status": [{"id": "tagesschau", "name": "tagesschau", "ok": True, "n": 20}]}
+
+
+DRIVER = """
+<script>
+window.__err=[];addEventListener('error',e=>__err.push(e.message+' @'+e.lineno));
+addEventListener('unhandledrejection',e=>__err.push('promise: '+(e.reason&&e.reason.message||e.reason)));
+localStorage.clear();localStorage.setItem('meinfeed-v3',JSON.stringify(%s));
+</script>"""
+STEPS = """<script>
+const views=['foryou','head','region','learn','saved','search','profile','sources','topics','follow','learned','status'];
+let k=0;const done=[];
+function step(){
+  try{
+    if(k<views.length){__mf.go(views[k]);done.push(views[k]+':'+document.querySelectorAll('#main *').length);k++;setTimeout(step,250);return;}
+    __mf.go('foryou');
+    const more=document.querySelector('.story [aria-label="Weitere Optionen"]');if(more)more.click();
+    history.back();
+    const up=document.querySelector('.story [aria-label="Mehr davon"]');if(up)up.click();
+  }catch(e){__err.push('Treiber: '+e.message);}
+  setTimeout(()=>{document.title=(__err.length?'FEHLER '+__err.join(' | '):'OK '+done.join(' '));},300);
+}
+setTimeout(step,900);
+</script>"""
+
+
+def main():
+    if not CHROME:
+        print("Kein Chrome gefunden, Test übersprungen")
+        return 0
+    tmp = tempfile.mkdtemp(prefix="mf-app-")
+    shutil.copytree(os.path.join(ROOT, "docs"), tmp, dirs_exist_ok=True)
+    json.dump(testfeed(), open(os.path.join(tmp, "feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump({"versionCode": 0}, open(os.path.join(tmp, "app.json"), "w"))
+    page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
+    cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}}}
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=tmp))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port, failed = srv.server_address[1], 0
+    for name, state in cases.items():
+        html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
+        html = html.replace("</body>", (STEPS if state.get("onboarded") else "<script>setTimeout(()=>{document.title=__err.length?'FEHLER '+__err.join(' | '):'OK Einführung';},1500)</script>") + "</body>")
+        open(os.path.join(tmp, "t_%s.html" % name), "w", encoding="utf-8").write(html)
+        url = "http://127.0.0.1:%d/t_%s.html" % (port, name)
+        args = [CHROME, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--window-size=412,915", "--virtual-time-budget=15000"]
+        out = subprocess.run(args + ["--dump-dom", url], capture_output=True, text=True, timeout=120).stdout
+        title = out.split("<title>", 1)[-1].split("</title>", 1)[0] if "<title>" in out else "keine Ausgabe"
+        ok = title.startswith("OK")
+        failed += not ok
+        print(("ok   " if ok else "FEHL ") + name + ": " + title[:400])
+        if SHOTS:
+            os.makedirs(SHOTS, exist_ok=True)
+            subprocess.run(args + ["--screenshot=%s/%s.png" % (SHOTS, name), url], capture_output=True, timeout=120)
+    srv.shutdown()
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

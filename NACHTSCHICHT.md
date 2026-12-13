@@ -28,7 +28,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 
 ## Backlog (priorisiert)
 1. [x] Bestandsaufnahme und Zielarchitektur
-2. [ ] Pipeline robuster: FAZ-Umleitung (Cookies), Bing-HTML abfangen, Tests für fetch.py mit Testdaten, Test-Workflow
+2. [x] Pipeline robuster: FAZ-Umleitung (Cookies), Tests für fetch.py (12) und Web-App (alle Ansichten), Test-Workflow
 3. [ ] Kreisliga A Bergstraße: Tabelle finden (hessenschau-Seiten durchsuchen), sonst Ergebnisse aus Berichten
 4. [ ] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit prüfen
 5. [ ] PWA: Offline-Seite, Installieren-Knopf, Manifest mit Verknüpfungen, Lighthouse-Lauf als Workflow
@@ -41,6 +41,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:05 Wecker per send_later geplant (stündlich um :35 bis 05:35)
 - 23:08 Sicherungs-Branch `vor-nachtschicht` (Tags lässt der Zugang nicht zu)
 - 23:10 Paket 1: Bestandsaufnahme
+- 23:15 Paket 2: Cookie-Unterstützung (FAZ leitete im Kreis um), `tools/test_fetch.py` (12 Tests: Feed-Formate, Bilder, Cookie-Umleitung, Feed-Suche, Google/Bing, Lokal-Einordnung, Bündeln, Fußball, Schon gewusst, Katalog), `tools/test_app.py` (Chrome öffnet alle 12 Ansichten hell/dunkel), Workflow `Tests` bei jedem Push
 
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.

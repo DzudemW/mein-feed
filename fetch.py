@@ -13,6 +13,7 @@ Umgebungsvariablen (optional):
 """
 import base64
 import hashlib
+import http.cookiejar
 import html
 import json
 import math
@@ -55,12 +56,14 @@ def log(*a):
 # ───────────────────────── HTTP ─────────────────────────
 
 def get(url, limit=4_000_000, timeout=20, ua=None, accept=None):
+    """Lädt eine Adresse. Eigene Cookie-Ablage je Abruf, damit Umleitungen über Cookie-Seiten (z. B. FAZ) gelingen."""
     req = urllib.request.Request(url, headers={
         "User-Agent": ua or UA_BROWSER,
         "Accept": accept or "*/*",
         "Accept-Language": "de-DE,de;q=0.9,en;q=0.5",
     })
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    with opener.open(req, timeout=timeout) as r:
         data = r.read(limit)
         return data, r.headers.get("Content-Type", ""), r.geturl()
 

@@ -1,0 +1,22 @@
+name: Tests
+
+# Läuft bei jedem Push: Abruf-Skript mit Testdaten, Quellenkatalog, Web-App in Chrome (alle Ansichten, hell und dunkel).
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abruf-Skript
+        run: python3 tools/test_fetch.py
+      - name: JavaScript-Syntax
+        run: node --check docs/app.js && node --check docs/sw.js
+      - name: Web-App in Chrome
+        run: python3 tools/test_app.py
