@@ -138,6 +138,13 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(topics["Waffenruhe"], "welt")
         self.assertTrue(next(i for i in items if i["title"].startswith("Waffenruhe"))["depth"])
 
+    def test_neueste_zuerst(self):
+        rows = self.rows("rss2.xml")
+        old = [dict(rows[0], title="Alt %d" % k, link="https://x.de/a%d" % k,
+                    date=(fetch.NOW - fetch.timedelta(hours=100 + k)).strftime("%a, %d %b %Y %H:%M:%S +0000")) for k in range(5)]
+        items = fetch.build_items({"id": "t", "name": "T", "per_feed": 3}, old + rows, "news", 72)
+        self.assertEqual(len(items), 3)                                    # unsortierter Feed: die neuen zählen
+
     def test_cookie_umleitung(self):
         data, _, final = fetch.get(B + "/cookie")
         self.assertIn(b"Haushalt", data)

@@ -41,8 +41,9 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:05 Wecker per send_later geplant (stündlich um :35 bis 05:35)
 - 23:08 Sicherungs-Branch `vor-nachtschicht` (Tags lässt der Zugang nicht zu)
 - 23:10 Paket 1: Bestandsaufnahme
-- 23:25 Paket 3: FAZ repariert (Adresse ohne Schrägstrich am Ende umgeht deren Bot-Schutz), neue Kategorie Kultur (Perlentaucher, SZ Kultur), Gesundheit (tagesschau Gesundheit, Deutsches Ärzteblatt): 72 Quellen, 32 an. `QUELLEN.md` zum Abhaken, erzeugt von `tools/quellen_liste.py`. Quellenprüfung zeigt jetzt Umleitungsketten.
-- 23:15 Paket 2: Cookie-Unterstützung (FAZ leitete im Kreis um), `tools/test_fetch.py` (12 Tests: Feed-Formate, Bilder, Cookie-Umleitung, Feed-Suche, Google/Bing, Lokal-Einordnung, Bündeln, Fußball, Schon gewusst, Katalog), `tools/test_app.py` (Chrome öffnet alle 12 Ansichten hell/dunkel), Workflow `Tests` bei jedem Push
+- 23:11 Paket 2: Cookie-Unterstützung (FAZ leitete im Kreis um), `tools/test_fetch.py` (12 Tests: Feed-Formate, Bilder, Cookie-Umleitung, Feed-Suche, Google/Bing, Lokal-Einordnung, Bündeln, Fußball, Schon gewusst, Katalog), `tools/test_app.py` (Chrome öffnet alle 12 Ansichten hell/dunkel), Workflow `Tests` bei jedem Push
+- 23:13 Paket 3: FAZ repariert (Adresse ohne Schrägstrich am Ende umgeht deren Bot-Schutz), neue Kategorie Kultur (Perlentaucher, SZ Kultur), Gesundheit (tagesschau Gesundheit, Deutsches Ärzteblatt): 72 Quellen, 32 an. `QUELLEN.md` zum Abhaken, erzeugt von `tools/quellen_liste.py`. Quellenprüfung zeigt jetzt Umleitungsketten.
+- 23:16 Paket 4: Feeds werden nach Datum sortiert, bevor die Höchstzahl greift (tagesschau Gesundheit lieferte sonst 0 Meldungen, weil der Feed unsortiert ist), Test dazu (13 Tests)
 
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.

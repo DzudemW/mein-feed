@@ -415,6 +415,9 @@ def fetch_source(src):
 def build_items(src, rows, kind, max_age_h, gn=None, allowed=None, by_domain=None):
     items = []
     per = src.get("per_feed", PER_FEED)
+    if gn is None:  # neueste zuerst: manche Feeds (z. B. tagesschau Gesundheit) sind nicht nach Datum sortiert
+        stamp = {id(r): when(r["date"]) for r in rows}
+        rows = sorted(rows, key=lambda r: -(stamp[id(r)] or NOW).timestamp())
     for r in rows[:per * (3 if gn is not None else 1)]:
         link = (r["link"] or "").strip()
         if not link.startswith(("http://", "https://")):
