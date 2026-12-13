@@ -12,17 +12,22 @@ Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com
 | `sources.json` | Quellenkatalog: `categories`, `sources` (68, `on` = standardmäßig aktiv), `aliases`, `google_news`, `leagues`, `max_age_hours`, `wikipedia` |
 | `docs/` | Die App (statisch, ohne Build-Schritt): `index.html`, `app.js` (Logik, Lernen, localStorage-Schlüssel `meinfeed-v2`), `app.css`, `sw.js`, `manifest.json` |
 | `android-app/` | Capacitor-7-Hülle; lädt die Oberfläche live von GitHub Pages |
-| `tools/` | `quellen_pruefen.py` + `kandidaten.json`: neue Quellen testen |
+| `tools/` | `quellen_pruefen.py` + `kandidaten.json` (neue Quellen testen), `quellen_liste.py` (erzeugt `QUELLEN.md`), `ligen_suchen.py` (hessenschau-Ligaseiten schonend suchen), `test_fetch.py` (Abruf mit Testserver), `test_app.py` (App headless in Chrome) |
+| `QUELLEN.md` | Quellenliste zum Abhaken, aus `sources.json` erzeugt – nicht von Hand pflegen |
 | `.github/workflows/feed.yml` | Feed bauen und auf Pages veröffentlichen (Zeitplan 06–24 Uhr stündlich, bei Push, auf Abruf) |
 | `.github/workflows/android.yml` | APK bauen, signieren, als Release veröffentlichen (bei Änderung in `android-app/`) |
-| `.github/workflows/quellen-pruefen.yml` | Kandidaten testen (bei Änderung in `tools/`) |
+| `.github/workflows/quellen-pruefen.yml` | Kandidaten testen (bei Änderung an Kandidaten, Prüf- oder Liga-Skript) |
+| `.github/workflows/tests.yml` | Tests bei jedem Push (alle Branches, auch Dependabot) |
 
 ## Befehle
 
 ```bash
 python3 -m py_compile fetch.py tools/quellen_pruefen.py      # Syntax prüfen
 python3 -m json.tool sources.json > /dev/null                # JSON prüfen
-node --check docs/app.js                                     # JS-Syntax prüfen (falls node da ist)
+node --check docs/app.js && node --check docs/sw.js          # JS-Syntax prüfen
+python3 tools/test_fetch.py                                  # Abruf-Tests mit lokalem Testserver (ohne Internet)
+python3 tools/test_app.py                                    # App in Chrome headless, alle Ansichten
+python3 tools/quellen_liste.py                               # QUELLEN.md nach Änderung an sources.json neu erzeugen
 grep -n '^def ' fetch.py                                     # Funktionsübersicht statt ganze Datei lesen
 gh workflow run feed.yml -R DzudemW/mein-feed                # Feed sofort neu bauen
 gh run list -R DzudemW/mein-feed -L 5                        # letzte Läufe
@@ -40,7 +45,7 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
    testen, dann in `sources.json` aufnehmen.
 3. **Keine Abhängigkeiten:** Python nur Standardbibliothek, App ohne Framework und ohne Build-Schritt.
 4. **`main` muss immer laufen:** jeder Push auf `main` startet `feed.yml` (außer `tools/**`, `android-app/**`,
-   `*.md`) und veröffentlicht sofort. Vor jedem Push die Prüfbefehle oben ausführen.
+   `*.md`) und veröffentlicht sofort. Vor jedem Push die Prüfbefehle und Tests oben ausführen.
 5. **Keine Commits aus dem Feed-Lauf.** `docs/feed.json`, `docs/capacitor.js`, `docs/fonts/` sind in `.gitignore`.
    Einzige Ausnahme: leerer Keep-alive-Commit alle 45 Tage (sonst pausiert GitHub den Zeitplan).
 6. **`__BUILD__` nicht ersetzen** (in `index.html`, `app.js`, `sw.js`): setzt der Workflow für Cache-Busting.
