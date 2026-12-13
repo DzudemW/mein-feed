@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [tools/kandidaten.json, tools/quellen_pruefen.py]
+    paths: [tools/kandidaten.json, tools/quellen_pruefen.py, tools/ligen_suchen.py]
 
 permissions:
   contents: read
@@ -13,8 +13,11 @@ permissions:
 jobs:
   pruefen:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Kandidaten testen
         run: python3 tools/quellen_pruefen.py
+      - name: Ligen auf hessenschau.de suchen
+        if: always()
+        run: python3 tools/ligen_suchen.py "Kreisliga A" "Bergstra"
