@@ -25,6 +25,33 @@ def probe(c):
                      "titel": fetch.clean(rows[0]["title"], 70) if rows else "", "s": round(time.time() - t0, 1)}
 
 
+def kette(url, n=8):
+    """Zeigt die Umleitungskette einer Adresse (ohne automatisches Folgen)."""
+    import urllib.request, urllib.error
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+    op = urllib.request.build_opener(NoRedirect)
+    out = []
+    for _ in range(n):
+        try:
+            r = op.open(urllib.request.Request(url, headers={"User-Agent": fetch.UA_BROWSER}), timeout=15)
+            out.append("%s → %s" % (url, r.status))
+            break
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get("Location")
+            out.append("%s → %s %s | Set-Cookie: %s" % (url, e.code, loc, (e.headers.get("Set-Cookie") or "")[:60]))
+            if not loc:
+                break
+            url = urllib.parse.urljoin(url, loc)
+        except Exception as e:  # noqa: BLE001
+            out.append("%s → %s" % (url, e))
+            break
+    return out
+
+
+import urllib.parse  # noqa: E402
+
 with ThreadPoolExecutor(max_workers=12) as ex:
     res = dict(ex.map(probe, cands))
 print("%-20s %-4s %4s %4s %6s %4s %4s  %s" % ("Quelle", "ok", "n", "24h", "neu_h", "Bild", "Text", "Feed / Fehler"))
@@ -34,4 +61,7 @@ for c in cands:
         print("%-20s %-4s %4d %4d %6s %4d %4d  %s | %s" % (c["id"], "ja", r["n"], r["24h"], r["neu_h"], r["bild"], r["teaser"], r["feed"], r["titel"]))
     else:
         print("%-20s %-4s %s" % (c["id"], "NEIN", r["err"]))
+        for f in c.get("feeds", [])[:2]:
+            for line in kette(f):
+                print("      ", line)
 json.dump(res, open(os.path.join(ROOT, "pruefung.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
