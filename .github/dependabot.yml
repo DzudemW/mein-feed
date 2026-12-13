@@ -1,0 +1,33 @@
+# Dependabot: monatliche Update-Vorschläge als Pull Request (nichts wird automatisch übernommen).
+# Ein Merge auf main startet den Feed-Bau; ein Merge in android-app/ baut zusätzlich eine neue APK.
+version: 2
+updates:
+  # Versionen der GitHub Actions in .github/workflows (checkout, setup-node, cache, pages …), gebündelt in einem PR
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "10:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Dependabot"
+
+  # Capacitor-Pakete der Android-Hülle. Ohne package-lock.json zieht jeder Bau ohnehin die neueste 7.x;
+  # Dependabot meldet daher vor allem neue Hauptversionen (z. B. Capacitor 8). Vor dem Merge prüfen:
+  # feed.yml lädt @capacitor/core@7 fest – bei einer neuen Hauptversion dort mitziehen.
+  - package-ecosystem: npm
+    directory: /android-app
+    schedule:
+      interval: monthly
+      time: "10:00"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 1
+    groups:
+      capacitor:
+        patterns: ["@capacitor/*"]
+    commit-message:
+      prefix: "Dependabot"
