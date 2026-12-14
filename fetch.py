@@ -673,11 +673,11 @@ def enrich_one(it):
 
 # ───────────────────────── Gleiche Geschichte, mehrere Zeitungen ─────────────────────────
 
-TEASER_JAC = 0.25   # Teaser-Regel: Anteil gemeinsamer Wörter in Überschrift + Teaser
-TEASER_MIN = 6      # … und mindestens so viele gemeinsame Wörter
+TEASER_JAC = 0.20   # Teaser-Regel: Anteil gemeinsamer Wörter in Überschrift + Teaser
+TEASER_MIN = 5      # … und mindestens so viele gemeinsame Wörter
 
 
-def cluster(items, rule="titel"):
+def cluster(items, rule="teaser"):
     """Gleiche Geschichte aus mehreren Redaktionen bündeln (Union-Find über Wort-Überschneidungen).
     Regel „titel“: nur Überschriften. Regel „teaser“: zusätzlich Überschrift und Teaser zusammen, wenn
     mindestens ein Überschriftenwort gemeinsam ist (fängt unterschiedlich formulierte Überschriften)."""

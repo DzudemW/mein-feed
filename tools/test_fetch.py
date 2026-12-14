@@ -193,6 +193,17 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(r["img"], "http://www.bing.com/th?id=ONUT.a&pid=News&w=640&h=360&c=14")
         self.assertNotIn("_bw", r)
 
+    def test_buendeln_mit_teasern(self):
+        mk = lambda src, t, s: {"id": src + t[:5], "source": src, "title": t, "summary": s, "ts": 0}
+        a = mk("A", "Leverkusen lässt Werder keine Chance", "Bayer Leverkusen gewinnt souverän mit 3:0 bei Werder Bremen und springt in der Tabelle auf Platz zwei.")
+        b = mk("B", "Leverkusen nach Bremen-Sieg erster Verfolger", "Mit einem 3:0 bei Werder Bremen springt Bayer Leverkusen auf Platz zwei der Tabelle.")
+        c = mk("C", "Leverkusen plant neues Stadiondach", "Die Stadt Leverkusen und der Verein beraten über eine Sanierung der Arena im kommenden Sommer.")
+        fetch.cluster([a, b, c])
+        self.assertEqual(a["cluster"], b["cluster"])                        # anders formuliert, gleiche Geschichte
+        self.assertNotEqual(a["cluster"], c["cluster"])                     # nur der Ortsname gemeinsam
+        fetch.cluster([a, b, c], "titel")
+        self.assertNotEqual(a["cluster"], b["cluster"])
+
     def test_geschichten_buendeln(self):
         src = {"id": "t", "name": "A", "topic": "politik"}
         a = fetch.build_items(src, self.rows("rss2.xml"), "news", 72)
