@@ -18,6 +18,7 @@ Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com
 | `.github/workflows/android.yml` | APK bauen, signieren, als Release veröffentlichen (bei Änderung in `android-app/`) |
 | `.github/workflows/quellen-pruefen.yml` | Kandidaten testen (bei Änderung an Kandidaten, Prüf- oder Liga-Skript) |
 | `.github/workflows/tests.yml` | Tests bei jedem Push (alle Branches, auch Dependabot) |
+| `.github/workflows/lighthouse.yml` | Lighthouse-Messung der Seite (montags früh, auf Abruf), Ergebnis in der Lauf-Zusammenfassung |
 
 ## Befehle
 
