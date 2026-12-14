@@ -52,6 +52,17 @@ def kette(url, n=8):
 
 import urllib.parse  # noqa: E402
 
+if "--roh" in sys.argv:  # Rohdaten eines Feeds ansehen: erste Einträge als XML-Ausschnitt und so, wie fetch.py sie liest
+    url = sys.argv[sys.argv.index("--roh") + 1]
+    data, ctype, final = fetch.get(url)
+    print("Adresse:", final, "|", ctype, "|", len(data), "Bytes")
+    text = data.decode("utf-8", "replace")
+    i = max(text.find("<item"), text.find("<entry"))
+    print(text[i:i + 2500] if i >= 0 else text[:2500])
+    for r in fetch.parse_feed(data)[:5]:
+        print(json.dumps({k: (v[:120] if isinstance(v, str) else v) for k, v in r.items()}, ensure_ascii=False))
+    sys.exit(0)
+
 with ThreadPoolExecutor(max_workers=12) as ex:
     res = dict(ex.map(probe, cands))
 print("%-20s %-4s %4s %4s %6s %4s %4s  %s" % ("Quelle", "ok", "n", "24h", "neu_h", "Bild", "Text", "Feed / Fehler"))

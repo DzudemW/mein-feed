@@ -3,9 +3,18 @@ name: Quellen prüfen
 # Testet alle Kandidaten aus tools/kandidaten.json und zeigt das Ergebnis im Protokoll.
 on:
   workflow_dispatch:
+    inputs:
+      adresse:
+        description: "Optional: nur diesen Feed roh anzeigen (Adresse)"
+        required: false
+        default: ""
+      ligen:
+        description: "hessenschau.de nach Ligaseiten durchsuchen (ca. 80 Abrufe)"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: [tools/kandidaten.json, tools/quellen_pruefen.py, tools/ligen_suchen.py]
+    paths: [tools/kandidaten.json, tools/quellen_pruefen.py]
 
 permissions:
   contents: read
@@ -17,7 +26,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Kandidaten testen
+        if: inputs.adresse == ''
         run: python3 tools/quellen_pruefen.py
+      - name: Feed roh ansehen
+        if: inputs.adresse != ''
+        env:
+          ADRESSE: ${{ inputs.adresse }}
+        run: python3 tools/quellen_pruefen.py --roh "$ADRESSE"
       - name: Ligen auf hessenschau.de suchen
-        if: always()
+        if: inputs.ligen
         run: python3 tools/ligen_suchen.py "Kreisliga A" "Bergstra"
