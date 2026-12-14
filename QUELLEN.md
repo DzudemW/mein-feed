@@ -4,7 +4,7 @@ Angehakt = in der App standardmäßig an. Du kannst jede Quelle in der App selbs
 Änderungen am Standard: Häkchen hier setzen oder entfernen und mir sagen, oder `"on"` in `sources.json` ändern.
 Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 
-## Nachrichten (11 von 17 an)
+## Nachrichten (9 von 17 an)
 
 - [x] **tagesschau** — Nachrichten der ARD (Öffentlich-rechtlich, DE, frei)
 - [x] **ZDFheute** — Nachrichten des ZDF (Öffentlich-rechtlich, DE, frei)
@@ -18,11 +18,11 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 - [x] **taz** — Genossenschaftlich getragene Tageszeitung, frei lesbar (Tageszeitung, DE, frei)
 - [ ] **Tagesspiegel** — Hauptstadtzeitung aus Berlin (Tageszeitung, DE, teils Abo)
 - [ ] **Frankfurter Rundschau** — Tageszeitung aus Frankfurt (Tageszeitung, DE, teils Abo)
-- [] **NZZ** — Neue Zürcher Zeitung, der Blick aus der Schweiz (Tageszeitung, CH, teils Abo)
+- [ ] **NZZ** — Neue Zürcher Zeitung, der Blick aus der Schweiz (Tageszeitung, CH, teils Abo)
 - [ ] **DER STANDARD** — Tageszeitung aus Wien (Tageszeitung, AT, frei)
 - [ ] **ORF** — Österreichischer Rundfunk (Öffentlich-rechtlich, AT, frei)
 - [ ] **SRF** — Schweizer Radio und Fernsehen (Öffentlich-rechtlich, CH, frei)
-- [] **Deutsche Welle** — Deutschlands Auslandssender, internationaler Blick (Auslandssender, DE, frei)
+- [ ] **Deutsche Welle** — Deutschlands Auslandssender, internationaler Blick (Auslandssender, DE, frei)
 
 ## Einordnen & Fakten (5 von 9 an)
 
@@ -39,15 +39,15 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 ## Wirtschaft (1 von 5 an)
 
 - [x] **Handelsblatt** — Wirtschafts- und Finanzzeitung (Wirtschaftszeitung, DE, meist Abo)
-- [x] **tagesschau · Wirtschaft** — Wirtschaftsressort der tagesschau (Öffentlich-rechtlich, DE, frei)
-- [x] **WirtschaftsWoche** — Wirtschaftsmagazin (Wirtschaftsmagazin, DE, meist Abo)
+- [ ] **tagesschau · Wirtschaft** — Wirtschaftsressort der tagesschau (Öffentlich-rechtlich, DE, frei)
+- [ ] **WirtschaftsWoche** — Wirtschaftsmagazin (Wirtschaftsmagazin, DE, meist Abo)
 - [ ] **manager magazin** — Unternehmen, Märkte, Management (Wirtschaftsmagazin, DE, teils Abo)
 - [ ] **Stiftung Warentest** — Unabhängige Produkt- und Finanztests (Verbrauchertests, DE, teils Abo)
 
 ## Technik (1 von 4 an)
 
 - [x] **heise online** — IT-Nachrichten aus dem Verlag von c't und iX (Fachmedium, DE, teils Abo)
-- [x] **Golem** — IT- und Technik-Nachrichten (Fachmedium, DE, frei)
+- [ ] **Golem** — IT- und Technik-Nachrichten (Fachmedium, DE, frei)
 - [ ] **netzpolitik.org** — Digitale Grundrechte und Netzpolitik (Fachmedium, DE, frei)
 - [ ] **t3n** — Digitale Wirtschaft und Technologie (Fachmedium, DE, teils Abo)
 
@@ -56,10 +56,10 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 - [x] **Spektrum der Wissenschaft** — Wissenschaftsmagazin (Wissenschaftsmagazin, DE, teils Abo)
 - [x] **Quarks** — Wissenschaftsjournalismus des WDR (Öffentlich-rechtlich, DE, frei)
 - [x] **MDR Wissen** — Wissenschaftsredaktion des MDR (Öffentlich-rechtlich, DE, frei)
-- [x] **tagesschau · Wissen** — Wissensressort der tagesschau (Öffentlich-rechtlich, DE, frei)
-- [x] **Deutschlandfunk · Wissen** — Wissenschaftsredaktion des Deutschlandfunks (Öffentlich-rechtlich, DE, frei)
-- [x] **Süddeutsche Zeitung · Wissen** — Wissensressort der SZ (Tageszeitung, DE, teils Abo)
-- [x] **FAZ · Wissen** — Wissensressort der FAZ (Tageszeitung, DE, teils Abo)
+- [ ] **tagesschau · Wissen** — Wissensressort der tagesschau (Öffentlich-rechtlich, DE, frei)
+- [ ] **Deutschlandfunk · Wissen** — Wissenschaftsredaktion des Deutschlandfunks (Öffentlich-rechtlich, DE, frei)
+- [ ] **Süddeutsche Zeitung · Wissen** — Wissensressort der SZ (Tageszeitung, DE, teils Abo)
+- [ ] **FAZ · Wissen** — Wissensressort der FAZ (Tageszeitung, DE, teils Abo)
 - [ ] **GEO** — Natur, Kultur und Reportage (Magazin, DE, teils Abo)
 - [ ] **scinexx** — Wissenschaftsnachrichten (Wissensmagazin, DE, frei)
 - [ ] **bild der wissenschaft** — Wissenschaftsmagazin (Wissenschaftsmagazin, DE, teils Abo)
@@ -67,23 +67,23 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 - [x] **tagesschau · Gesundheit** — Gesundheitsressort der tagesschau (Öffentlich-rechtlich, DE, frei)
 - [ ] **Deutsches Ärzteblatt** — Fachzeitschrift der Ärzteschaft, Medizin und Gesundheitspolitik (Fachmedium, DE, frei)
 
-## Kultur (1 von 2 an)
+## Kultur (0 von 2 an)
 
-- [] **Perlentaucher** — Was die großen Feuilletons heute schreiben, und Bücherschau (Kulturmagazin, DE, frei)
-- [x] **Süddeutsche Zeitung · Kultur** — Kulturressort der SZ (Tageszeitung, DE, teils Abo)
+- [ ] **Perlentaucher** — Was die großen Feuilletons heute schreiben, und Bücherschau (Kulturmagazin, DE, frei)
+- [ ] **Süddeutsche Zeitung · Kultur** — Kulturressort der SZ (Tageszeitung, DE, teils Abo)
 
 ## Sport (3 von 4 an)
 
 - [x] **kicker** — Sportmagazin, Schwerpunkt Fußball (Sportmagazin, DE, teils Abo)
 - [x] **Sportschau** — Sport in der ARD (Öffentlich-rechtlich, DE, frei)
-- [x] **11FREUNDE** — Magazin für Fußballkultur (Fußballmagazin, DE, teils Abo)
+- [ ] **11FREUNDE** — Magazin für Fußballkultur (Fußballmagazin, DE, teils Abo)
 - [x] **hessenschau · Sport** — Sport des Hessischen Rundfunks (Öffentlich-rechtlich, DE, frei)
 
 ## Bergstraße & Region (6 von 8 an)
 
 - [x] **hessenschau · Südhessen** — Regionalnachrichten des hr aus Südhessen (Öffentlich-rechtlich, DE, frei)
 - [ ] **hessenschau · Hessen** — Nachrichten aus ganz Hessen (Öffentlich-rechtlich, DE, frei)
-- [x] **SWR Aktuell · Mannheim** — Regionalnachrichten Rhein-Neckar (Öffentlich-rechtlich, DE, frei)
+- [ ] **SWR Aktuell · Mannheim** — Regionalnachrichten Rhein-Neckar (Öffentlich-rechtlich, DE, frei)
 - [x] **Bergsträßer Anzeiger** — Tageszeitung für die Bergstraße, gefunden über Google und Bing News (Regionalzeitung, DE, meist Abo, über Google/Bing News)
 - [x] **Echo** — Darmstädter Echo und Regionalausgaben, gefunden über Suche (Regionalzeitung, DE, teils Abo, über Google/Bing News)
 - [x] **Mannheimer Morgen** — Tageszeitung für die Rhein-Neckar-Region, gefunden über Suche (Regionalzeitung, DE, meist Abo, über Google/Bing News)

@@ -256,7 +256,7 @@
    "type": "Tageszeitung",
    "country": "CH",
    "pay": "teilweise",
-   "on": true,
+   "on": false,
    "topic": "welt",
    "about": "Neue Zürcher Zeitung, der Blick aus der Schweiz",
    "feeds": [
@@ -324,7 +324,7 @@
    "type": "Auslandssender",
    "country": "DE",
    "pay": "frei",
-   "on": true,
+   "on": false,
    "topic": "welt",
    "about": "Deutschlands Auslandssender, internationaler Blick",
    "feeds": [
@@ -894,7 +894,7 @@
    "type": "Kulturmagazin",
    "country": "DE",
    "pay": "frei",
-   "on": true,
+   "on": false,
    "topic": "kultur",
    "about": "Was die großen Feuilletons heute schreiben, und Bücherschau",
    "fixed_topic": true,
