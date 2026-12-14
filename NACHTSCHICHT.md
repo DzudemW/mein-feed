@@ -49,6 +49,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:30 Paket 6: Web-App: Kurzbefehle auf dem Startbildschirm (Schlagzeilen, Region, Wissen, Gemerkt), „Als App installieren“ in Chrome, Hinweis für iPhone (Teilen → Zum Home-Bildschirm), Manifest vervollständigt, Lighthouse-Messung als Workflow (montags + auf Abruf), Test für Kurzbefehle
 - 23:25–02:35 Pause (Nutzungslimit), danach weiter
 - 23:24 Lighthouse (Handy, Live-Seite): Ladezeit 95, Barrierefreiheit 94, Best Practices 100, Auffindbarkeit 100
+- 02:45 Paket 7: Lighthouse-Hinweise umgesetzt: Grauschrift kontrastreicher (4,4 → 5,3 : 1, Barrierefreiheit), Skripte mit `defer` (blockieren das erste Zeichnen nicht mehr). Lighthouse-Zusammenfassung nennt jetzt die betroffenen Stellen
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
 - „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.
