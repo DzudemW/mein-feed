@@ -47,6 +47,8 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 
 - 23:22 Paket 5: Kreisliga A gesucht: hessenschau.de führt nur bis Kreisoberliga (alle 54 Ligen geprüft, robots.txt beachtet). Tabelle daher weiter nur über Berichte, siehe Frage 2. Werkzeug `tools/ligen_suchen.py`
 - 23:30 Paket 6: Web-App: Kurzbefehle auf dem Startbildschirm (Schlagzeilen, Region, Wissen, Gemerkt), „Als App installieren“ in Chrome, Hinweis für iPhone (Teilen → Zum Home-Bildschirm), Manifest vervollständigt, Lighthouse-Messung als Workflow (montags + auf Abruf), Test für Kurzbefehle
+- 23:25–02:35 Pause (Nutzungslimit), danach weiter
+- 23:24 Lighthouse (Handy, Live-Seite): Ladezeit 95, Barrierefreiheit 94, Best Practices 100, Auffindbarkeit 100
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
 - „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.

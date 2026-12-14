@@ -37,7 +37,16 @@ jobs:
                   lines.append("| %s | %s |" % (a[k]["title"], a[k].get("displayValue", "")))
           bad = [x for x in a.values() if x.get("score") is not None and x["score"] < 0.9 and x.get("scoreDisplayMode") in ("binary", "numeric", "metricSavings")]
           if bad:
-              lines += ["", "**Verbesserungen:**", ""] + ["- %s %s" % (x["title"], x.get("displayValue", "")) for x in bad[:25]]
+              lines += ["", "**Verbesserungen:**", ""]
+              for x in bad[:25]:
+                  lines.append("- %s %s" % (x["title"], x.get("displayValue", "")))
+                  for it in ((x.get("details") or {}).get("items") or [])[:6]:   # betroffene Stellen
+                      n = it.get("node") or {}
+                      src = it.get("source")
+                      where = n.get("selector") or it.get("url") or (src.get("url", "") if isinstance(src, dict) else "")
+                      why = (n.get("explanation") or "").split("\n")[-1][:160]
+                      if where:
+                          lines.append("  - `%s` %s" % (str(where)[:120], why))
           text = "\n".join(lines)
           print(text)
           open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text + "\n")
