@@ -1312,14 +1312,20 @@ def main():
         log("  Kein Bild bei %s: %s" % (d, info))
 
     # Nach dem Nachladen kann sich die Adresse (Google News) geändert haben → nochmal entdoppeln
-    seen, uniq = set(), []
+    seen, uniq = {}, []
     for it in items:
-        if it["id"] in seen:
+        first = seen.get(it["id"])
+        if first:  # z. B. Google- und Bing-Treffer zum selben Artikel: Bild und Teaser zusammenführen
+            for f in ("img", "summary"):
+                if not first[f] and it[f]:
+                    first[f] = it[f]
             continue
-        seen.add(it["id"])
+        seen[it["id"]] = it
         uniq.append(it)
     items = uniq
+    log("Bing-Vorschaubilder:", sum(1 for i in items if "bing.com/th" in i["img"]))
 
+    items = [i for i in items if not (i["kind"] == "local" and TABLE_PAGE_RE.search(i["url"]))]  # Google-Links sind jetzt aufgelöst
     for it in items:  # nach dem Nachladen gibt es Teaser: nochmal einordnen
         if it["kind"] == "local":
             it["topic"], it["league"] = local_topic(it, kw, words)
