@@ -673,8 +673,15 @@ def enrich_one(it):
 
 # ───────────────────────── Gleiche Geschichte, mehrere Zeitungen ─────────────────────────
 
-def cluster(items):
+TEASER_JAC = 0.25
+
+
+def cluster(items, rule="titel"):
+    """Gleiche Geschichte aus mehreren Redaktionen bündeln (Union-Find über Wort-Überschneidungen).
+    Regel „titel“: nur Überschriften. Regel „teaser“: zusätzlich Überschrift und Teaser zusammen, wenn
+    mindestens ein Überschriftenwort gemeinsam ist (fängt unterschiedlich formulierte Überschriften)."""
     toks = [tokens(i["title"]) for i in items]
+    full = [toks[k] | tokens(i.get("summary", "")) for k, i in enumerate(items)]
     parent = list(range(len(items)))
 
     def find(x):
@@ -695,13 +702,17 @@ def cluster(items):
                 if j > i:
                     cand[j] = cand.get(j, 0) + 1
         for j, shared in cand.items():
-            if shared < 2 or items[i]["source"] == items[j]["source"]:
+            if items[i]["source"] == items[j]["source"]:
                 continue
             if abs(items[i]["ts"] - items[j]["ts"]) > 36 * 3600 * 1000:
                 continue
             jac = shared / len(ts | toks[j])
-            if jac >= 0.4 or (shared >= 3 and jac >= 0.3):
+            if shared >= 2 and (jac >= 0.4 or (shared >= 3 and jac >= 0.3)):
                 parent[find(j)] = find(i)
+            elif rule == "teaser" and len(full[i]) >= 8 and len(full[j]) >= 8:
+                both = len(full[i] & full[j])
+                if both >= 6 and both / len(full[i] | full[j]) >= TEASER_JAC:
+                    parent[find(j)] = find(i)
     for i, it in enumerate(items):
         it["cluster"] = items[find(i)]["id"]
 

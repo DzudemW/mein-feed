@@ -8,6 +8,10 @@ on:
         description: "Optional: nur diesen Feed roh anzeigen (Adresse)"
         required: false
         default: ""
+      buendel:
+        description: "Bündel-Regeln am echten Feed vergleichen"
+        type: boolean
+        default: false
       ligen:
         description: "hessenschau.de nach Ligaseiten durchsuchen (ca. 80 Abrufe)"
         type: boolean
@@ -26,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Kandidaten testen
-        if: inputs.adresse == ''
+        if: inputs.adresse == '' && !inputs.buendel
         run: python3 tools/quellen_pruefen.py
       - name: Feed roh ansehen
         if: inputs.adresse != ''
@@ -36,3 +40,6 @@ jobs:
       - name: Ligen auf hessenschau.de suchen
         if: inputs.ligen
         run: python3 tools/ligen_suchen.py "Kreisliga A" "Bergstra"
+      - name: Bündel-Regeln vergleichen
+        if: inputs.buendel
+        run: python3 tools/buendel_pruefen.py
