@@ -1,0 +1,29 @@
+name: Signierschlüssel sichern (einmalig)
+# Holt den Android-Signierschlüssel aus dem Actions-Cache, verschlüsselt ihn mit dem Secret SICHERUNG_PASS
+# und legt ihn als Artefakt (1 Tag) ab. Nach der Sicherung wieder löschen.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sichern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/.android-signing
+          key: android-signing-v1
+          fail-on-cache-miss: true
+      - name: Verschlüsseln
+        env:
+          SICHERUNG_PASS: ${{ secrets.SICHERUNG_PASS }}
+        run: |
+          [ ${#SICHERUNG_PASS} -ge 20 ] || { echo "SICHERUNG_PASS fehlt oder zu kurz"; exit 1; }
+          tar czf /tmp/key.tgz -C ~ .android-signing
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in /tmp/key.tgz -out signierschluessel.enc -pass env:SICHERUNG_PASS
+          rm /tmp/key.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signierschluessel-verschluesselt
+          path: signierschluessel.enc
+          retention-days: 1
