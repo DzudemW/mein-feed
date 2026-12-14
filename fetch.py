@@ -673,7 +673,8 @@ def enrich_one(it):
 
 # ───────────────────────── Gleiche Geschichte, mehrere Zeitungen ─────────────────────────
 
-TEASER_JAC = 0.25
+TEASER_JAC = 0.25   # Teaser-Regel: Anteil gemeinsamer Wörter in Überschrift + Teaser
+TEASER_MIN = 6      # … und mindestens so viele gemeinsame Wörter
 
 
 def cluster(items, rule="titel"):
@@ -711,7 +712,7 @@ def cluster(items, rule="titel"):
                 parent[find(j)] = find(i)
             elif rule == "teaser" and len(full[i]) >= 8 and len(full[j]) >= 8:
                 both = len(full[i] & full[j])
-                if both >= 6 and both / len(full[i] | full[j]) >= TEASER_JAC:
+                if both >= TEASER_MIN and both / len(full[i] | full[j]) >= TEASER_JAC:
                     parent[find(j)] = find(i)
     for i, it in enumerate(items):
         it["cluster"] = items[find(i)]["id"]

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Vergleicht Bündel-Regeln (gleiche Geschichte aus mehreren Redaktionen) am echten, veröffentlichten feed.json.
-Zeigt Anzahl der Geschichten mit mehreren Quellen, größte Bündel und Beispiele, die nur die neue Regel zusammenlegt."""
+Zeigt je Einstellung die Zahl der Geschichten mit mehreren Quellen, die größten Bündel und die Bündel,
+die eine Einstellung gegenüber der vorigen zusätzlich bildet (zum Prüfen auf Fehlgriffe)."""
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import fetch  # noqa: E402
@@ -10,7 +11,8 @@ items = [i for i in feed["items"] if i.get("kind") != "local"]
 print("Meldungen:", len(items))
 
 
-def run(rule):
+def run(rule, jac=0.25, mn=6):
+    fetch.TEASER_JAC, fetch.TEASER_MIN = jac, mn
     for i in items:
         i.pop("cluster", None)
     fetch.cluster(items, rule)
@@ -18,24 +20,19 @@ def run(rule):
     for i in items:
         groups.setdefault(i["cluster"], []).append(i)
     multi = [g for g in groups.values() if len({x["source"] for x in g}) > 1]
-    return groups, multi
+    return {i["id"]: i["cluster"] for i in items}, multi
 
 
-base_groups, base_multi = run("titel")
-print("Regel titel: %d Geschichten mit mehreren Quellen, größte %s" % (len(base_multi), sorted((len(g) for g in base_multi), reverse=True)[:8]))
-base = {i["id"]: i["cluster"] for i in items}
-for rule in ("teaser",):
-    groups, multi = run(rule)
-    print("Regel %s: %d Geschichten mit mehreren Quellen, größte %s" % (rule, len(multi), sorted((len(g) for g in multi), reverse=True)[:8]))
-    for g in sorted(multi, key=len, reverse=True)[:3]:
-        print("  Größtes Bündel (%d):" % len(g))
-        for x in g[:12]:
-            print("     %-22s %s" % (x["source"][:22], x["title"][:90]))
-    shown = 0
-    for g in multi:
-        old = {base[x["id"]] for x in g}
-        if len(old) > 1 and shown < 25:
-            shown += 1
-            print("  NEU zusammen:")
-            for x in g[:5]:
-                print("     %-22s %s" % (x["source"][:22], x["title"][:90]))
+prev = None
+for rule, jac, mn in (("titel", 0, 0), ("teaser", 0.25, 6), ("teaser", 0.2, 5), ("teaser", 0.16, 5)):
+    assign, multi = run(rule, jac, mn)
+    print("\n== %s %.2f/%d: %d Geschichten mit mehreren Quellen, größte %s" % (rule, jac, mn, len(multi), sorted((len(g) for g in multi), reverse=True)[:8]))
+    if prev:
+        shown = 0
+        for g in sorted(multi, key=len, reverse=True):
+            if len({prev[x["id"]] for x in g}) > 1 and shown < 15:
+                shown += 1
+                print("  NEU:")
+                for x in g[:6]:
+                    print("     %-22s %s" % (x["source"][:22], x["title"][:90]))
+    prev = assign
