@@ -33,7 +33,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 4. [x] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit geprüft
 5. [x] PWA: Installieren-Knopf, iPhone-Hinweis, Manifest mit Kurzbefehlen, Lighthouse-Workflow (Ergebnisse auswerten → Paket 9)
 6. [x] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
-7. [ ] Lokalfußball mit Bildern: Bing-Vorschaubilder, Vereinsfarben statt leerer Fläche
+7. [x] Lokalfußball mit Bildern: Bing-Vorschaubilder, Spielfeld mit Liga-Namen statt leerer Fläche (echte Vereinsfarben gibt keine Quelle her)
 8. [ ] Klüger: „Für heute fertig“-Abschluss, kurze Zusammenfassung je Geschichte aus mehreren Teasern
 9. [ ] Qualität: Dubletten-Feinschliff, Leistung, Barrierefreiheit
 
@@ -51,7 +51,9 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:24 Lighthouse (Handy, Live-Seite): Ladezeit 95, Barrierefreiheit 94, Best Practices 100, Auffindbarkeit 100
 - 02:37 Paket 7: Lighthouse-Hinweise umgesetzt: Grauschrift kontrastreicher (4,4 → 5,3 : 1, Barrierefreiheit), Skripte mit `defer` (blockieren das erste Zeichnen nicht mehr). Lighthouse-Zusammenfassung nennt jetzt die betroffenen Stellen → danach Ladezeit 97, Barrierefreiheit 100
 - 02:39 Paket 8: Lern-Test: Chrome simuliert Daumen hoch für Technik und runter für Sport; geprüft wird, dass Technik nach oben und Sport nach unten wandert (Platz 45 → 16 bzw. 26 → 48), die Begründung „Du liest oft …“ erscheint, Daumen runter ausblendet und älteres Lernen langsam verblasst. „Warum du das siehst“ nennt jetzt auch Regionales
-- 02:50 Paket 9: Lokalfußball: Bing-Vorschaubilder in voller Größe (640 px statt Mini-Bild), drei zusätzliche Suchen nach Kreisoberliga, Kreisliga A und Gruppenliga im Bergsträßer Anzeiger (mehr Treffer mit Bild und Teaser), Tabellenseiten erscheinen nicht mehr als Bericht, Kreisliga-Berichte aus anderen Fußballkreisen (z. B. Odenwald) werden nicht mehr der Bergstraße zugeordnet. `quellen_pruefen.py --roh ADRESSE` zeigt einen Feed roh (auch als Eingabe im Workflow „Quellen prüfen“)
+- 02:42 Paket 9: Lokalfußball: Bing-Vorschaubilder in voller Größe (640 px statt Mini-Bild), drei zusätzliche Suchen nach Kreisoberliga, Kreisliga A und Gruppenliga im Bergsträßer Anzeiger (mehr Treffer mit Bild und Teaser), Tabellenseiten erscheinen nicht mehr als Bericht, Kreisliga-Berichte aus anderen Fußballkreisen (z. B. Odenwald) werden nicht mehr der Bergstraße zugeordnet. `quellen_pruefen.py --roh ADRESSE` zeigt einen Feed roh (auch als Eingabe im Workflow „Quellen prüfen“)
+- 02:44 Nachtrag Paket 9: Google- und Bing-Treffer zum selben Artikel werden zusammengeführt (Bild und Teaser gingen vorher verloren): 28 Bing-Vorschaubilder, Bergsträßer Anzeiger 14 statt 10 Bilder
+- 02:47 Paket 10: Lokalfußball ohne Bild zeigt ein Spielfeld mit Liga-Namen (z. B. „Kreisoberliga“); auch wenn ein Bild nicht lädt, statt einer leeren Lücke
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
 - „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.

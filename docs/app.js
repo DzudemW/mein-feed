@@ -228,12 +228,14 @@ const I = {
   ball: '<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10zM12 7V3M16 10l4-1M14.5 14.5 17 18M9.5 14.5 7 18M8 10 4 9"/>',
   logo: '<path d="M5 6h14M5 12h9M5 18h6"/><circle cx="18" cy="16" r="3"/>' };
 const ic = (n, cls = 'i') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true'); s.innerHTML = I[n] || ''; return s; };
-function img(src, cls) { if (!src || !S.ui.img) return null;
+function img(src, cls, fallback) { if (!src || !S.ui.img) return null;
   const e = h('img', { class: cls, src, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
-  e.addEventListener('error', () => { const row = e.closest('.row'); e.remove(); if (row) row.style.gridTemplateColumns = '1fr'; }); return e; }
+  e.addEventListener('error', () => { if (fallback) { e.replaceWith(fallback()); return; } const row = e.closest('.row'); e.remove(); if (row) row.style.gridTemplateColumns = '1fr'; }); return e; }
 function sbadge(name) { const w = (name || '?').replace(/^(die|der|das|the)\s+/i, '').split(/[\s\-.]+/).filter(Boolean);
   const t = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase(); return h('span', { class: 'sb', style: `--bh:${hue(name)}`, 'aria-hidden': 'true' }, t); }
-function pitch() { const d = h('div', { class: 'thumb pitch', 'aria-hidden': 'true' }); d.innerHTML = '<svg viewBox="0 0 96 96"><g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2"><rect x="12" y="18" width="72" height="60" rx="2"/><path d="M48 18v60"/><circle cx="48" cy="48" r="11"/><rect x="12" y="35" width="11" height="26"/><rect x="73" y="35" width="11" height="26"/></g><circle cx="48" cy="48" r="2.5" fill="currentColor"/></svg>'; return d; }
+/* Platzhalter für Lokalfußball ohne Bild: Spielfeld mit Liga-Namen */
+function pitch(it) { const d = h('div', { class: 'thumb pitch', 'aria-hidden': 'true' }); d.innerHTML = '<svg viewBox="0 0 96 96"><g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-width="2"><rect x="12" y="18" width="72" height="60" rx="2"/><path d="M48 18v60"/><circle cx="48" cy="48" r="11"/><rect x="12" y="35" width="11" height="26"/><rect x="73" y="35" width="11" height="26"/></g><circle cx="48" cy="48" r="2.5" fill="currentColor"/></svg>';
+  const lg = it && it.league && D && (D.leagues || []).find(l => l.id === it.league); if (lg) { d.classList.add('lab'); d.append(h('span', { class: 'pl' }, lg.short || lg.name)); } return d; }
 function ago(ts) { const m = (Date.now() - ts) / 6e4; if (m < 1) return 'gerade eben'; if (m < 60) return `vor ${Math.round(m)} Min.`; const hh = m / 60; if (hh < 24) return `vor ${Math.round(hh)} Std.`;
   const d = new Date(ts), y = new Date(); y.setDate(y.getDate() - 1); if (d.toDateString() === y.toDateString()) return 'gestern';
   return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }); }
@@ -283,7 +285,7 @@ function story(c, variant = 'list') {
   const title = artLink(it, 'hl', it.title), sum = it.summary && variant !== 'compact' ? h('p', { class: 'sum' }, it.summary) : null;
   let body;
   if (variant === 'hero') { const im = img(it.img, 'himg'); body = [im ? artLink(it, '', im) : null, h('div', { class: 'body' }, src, title, sum, foot)]; }
-  else { const im = img(it.img, 'thumb') || (it.topic === 'amateur' && S.ui.img ? pitch() : null);
+  else { const fb = it.topic === 'amateur' ? () => pitch(it) : null, im = img(it.img, 'thumb', fb) || (fb && S.ui.img ? fb() : null);
     body = [h('div', { class: 'body' }, h('div', { class: 'row', style: im ? '' : 'grid-template-columns:1fr' }, h('div', {}, src, title), im ? artLink(it, '', im) : null), sum, foot)]; }
   const cov = others.length ? h('button', { class: 'cov', onclick: () => coverageSheet(c) },
     h('span', { class: 'stack' }, [...new Set(others.map(o => o.source))].slice(0, 4).map(sbadge)),
