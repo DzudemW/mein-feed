@@ -175,10 +175,23 @@ class FetchTests(unittest.TestCase):
                  ("Tischtennis: SSG Bensheim gewinnt Derby 6:4", ba + "/sport/lokalsport_x.html", ("region", "")),
                  ("Weihnachtsmarkt in Lorsch eröffnet", ba + "/orte/lorsch_x.html", ("region", "")),
                  ("HSG Bensheim/Auerbach siegt 34:33", "https://news.google.com/rss/articles/x", ("region", "")),
-                 ("Vereister Platz: Derby in Lorsch fällt aus, TSV Auerbach überwintert", "https://www.echo-online.de/sport/fussball/x.html", ("amateur", "gl"))]
+                 ("Vereister Platz: Derby in Lorsch fällt aus, TSV Auerbach überwintert", "https://www.echo-online.de/sport/fussball/x.html", ("amateur", "gl")),
+                 ("Fußball-Kreisoberliga: Breitenbrunn holt spätes Remis", "https://www.echo-online.de/sport/fussball/fussball-odenwald/x.html", ("amateur", "")),
+                 ("Fußball-Kreisoberliga: FC Bensheim siegt", "https://www.echo-online.de/sport/fussball/fussball-bergstrasse/x.html", ("amateur", "kol"))]
         for title, url, exp in cases:
             it = {"title": title, "summary": "", "url": url, "topic": "amateur", "league": "", "q_topic": "amateur", "q_league": "", "q_precise": False}
             self.assertEqual(fetch.local_topic(it, kw, words), exp, title)
+
+    def test_tabellenseiten_und_bing_bilder(self):
+        for u in ("https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-112.html", "https://www.fupa.net/league/x/tabelle"):
+            self.assertTrue(fetch.TABLE_PAGE_RE.search(u), u)
+        self.assertFalse(fetch.TABLE_PAGE_RE.search("https://www.echo-online.de/sport/fussball/fussball-bergstrasse/tabellenfuehrer-auerbach.html"))
+        rss = (b'<?xml version="1.0"?><rss xmlns:News="https://www.bing.com/news/search?format=RSS"><channel><item><title>T</title>'
+               b'<link>http://www.bing.com/news/apiclick.aspx?url=https%3a%2f%2fx.de%2fa</link><News:Image>http://www.bing.com/th?id=ONUT.a&amp;pid=News</News:Image>'
+               b'<News:ImageMaxWidth>676</News:ImageMaxWidth><News:ImageMaxHeight>660</News:ImageMaxHeight></item></channel></rss>')
+        r = fetch.parse_feed(rss)[0]
+        self.assertEqual(r["img"], "http://www.bing.com/th?id=ONUT.a&pid=News&w=640&h=360&c=14")
+        self.assertNotIn("_bw", r)
 
     def test_geschichten_buendeln(self):
         src = {"id": "t", "name": "A", "topic": "politik"}

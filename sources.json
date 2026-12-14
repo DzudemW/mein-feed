@@ -1361,6 +1361,21 @@
    {
     "q": "site:bergstraesser-anzeiger.de Bergstraße",
     "topic": "region"
+   },
+   {
+    "q": "site:bergstraesser-anzeiger.de Kreisoberliga",
+    "topic": "amateur",
+    "league": "kol"
+   },
+   {
+    "q": "site:bergstraesser-anzeiger.de \"Kreisliga A\"",
+    "topic": "amateur",
+    "league": "kla"
+   },
+   {
+    "q": "site:bergstraesser-anzeiger.de Gruppenliga",
+    "topic": "amateur",
+    "league": "gl"
    }
   ]
  },

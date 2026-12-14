@@ -216,12 +216,19 @@ def parse_feed(raw):
             elif cn == "source":
                 it["source"] = txt
                 it["source_url"] = c.get("url", "")
+            elif cn in ("imagemaxwidth", "imagemaxheight") and txt.isdigit():  # Bing: Größe des Vorschaubilds
+                it["_bw" if cn.endswith("width") else "_bh"] = int(txt)
             elif cn == "image" and not it["img"]:
                 u = c.get("href") or c.get("url") or txt
                 if not u:
                     u = next(("".join(x.itertext()).strip() for x in c if ln(x.tag) == "url"), "")
                 if u and u.startswith("http"):
                     it["img"] = u
+        if "bing.com/th" in it["img"] and "&w=" not in it["img"]:  # Bing liefert sonst nur ein Mini-Bild
+            w = min(640, it.pop("_bw", 0) or 400)
+            h = min(it.pop("_bh", 0) or w, round(w * 9 / 16))
+            it["img"] += "&w=%d&h=%d&c=14" % (w, h)
+        it.pop("_bw", None), it.pop("_bh", None)
         if not it["desc"] and it["body"]:
             it["desc"] = it["body"]
         if not it["img"]:
@@ -893,6 +900,11 @@ HIGHSCORE_RE = re.compile(r"\b(1[2-9]|[2-9]\d|\d{3})\s?:\s?\d+|\b\d+\s?:\s?(1[2-
 SCORE2_RE = re.compile(r"\b\d{1,2}\s?:\s?\d{1,2}\b")
 
 
+KREIS_LEAGUES = {"kol", "kla"}   # Kreisligen gelten nur für den Fußballkreis Bergstraße
+OTHER_DISTRICT_RE = re.compile(r"/fussball-(odenwald|darmstadt|dieburg|gross-gerau|ruesselsheim|offenbach|main|frankfurt|wiesbaden|mainz|worms)")
+TABLE_PAGE_RE = re.compile(r"/(ergebnisse-tabellen|tabelle|spielplan)(?:[/.\-?]|$)|/fussball-\d+\.html")
+
+
 def local_topic(it, kw, words):
     """Lokale Treffer nach Inhalt einordnen: Amateurfußball (mit Liga, wenn erkennbar) oder Region."""
     text = (it["title"] + " " + it["summary"]).lower()
@@ -905,7 +917,10 @@ def local_topic(it, kw, words):
             hits = {lid: sum(1 for ws in teams if any(re.search(r"\b" + re.escape(w) + r"s?\b", text) for w in ws))
                     for lid, teams in words.items()}
             team, n = max(hits.items(), key=lambda x: x[1], default=("", 0))
-            return "amateur", league or (team if n else "")
+            league = league or (team if n else "")
+            if league in KREIS_LEAGUES and OTHER_DISTRICT_RE.search(path):  # z. B. Kreisliga A Odenwald
+                league = ""
+            return "amateur", league
         if "sport" not in path:
             return ("amateur", league) if league else ("region", "")
     if league:
@@ -1258,6 +1273,7 @@ def main():
     words = team_words(football)
     kw = {lg["id"]: re.compile(r"\b(" + "|".join(re.escape(k) for k in lg.get("keywords", [])) + r")\b")
           for lg in leagues_conf if lg.get("keywords")}
+    items = [i for i in items if not (i["kind"] == "local" and TABLE_PAGE_RE.search(i["url"]))]  # Tabellenseiten sind keine Berichte
     for it in items:
         if it["kind"] == "local":
             it["topic"], it["league"] = local_topic(it, kw, words)
