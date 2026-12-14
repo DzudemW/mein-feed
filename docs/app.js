@@ -327,8 +327,9 @@ function football(full) {
     parts.push(h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Verein'), h('th', {}, 'Sp'), h('th', {}, 'Diff'), h('th', {}, 'Pkt'))),
       h('tbody', {}, rows.map(r => h('tr', { class: isMine(r.t) ? 'me' : '' }, h('td', {}, r.p), h('td', {}, full ? h('button', { onclick: () => followTeam(r.t) }, r.t) : r.t), h('td', {}, r.sp), h('td', {}, (r.diff > 0 ? '+' : '') + r.diff), h('td', {}, r.pkt))))));
   }
-  if (!parts.length) parts.push(h('p', { class: 'note', style: 'padding:12px 16px 4px;margin:0' }, lg.ok === null ? 'Für diese Liga gibt es keine frei abrufbare Tabelle. Spielberichte stehen darunter.' : 'Tabelle gerade nicht erreichbar.'));
-  const foot = h('div', { class: 'ffoot' }, h('span', {}, lg.stale ? 'Stand vom letzten Abruf' : 'Daten: hessenschau.de'),
+  if (!parts.length) parts.push(h('p', { class: 'note', style: 'padding:12px 16px 4px;margin:0' }, lg.ok === null ? 'Für diese Liga gibt es keine frei abrufbare Tabelle. Spielberichte stehen darunter.' : 'Tabelle gerade nicht erreichbar.'),
+    lg.link_label && lg.url ? h('div', { style: 'padding:8px 16px 4px' }, h('button', { class: 'btn', onclick: () => openUrl(lg.url) }, ic('ball'), lg.link_label)) : null);
+  const foot = h('div', { class: 'ffoot' }, h('span', {}, lg.link_label ? 'Tabelle: fussball.de' : lg.stale ? 'Stand vom letzten Abruf' : 'Daten: hessenschau.de'),
     full ? (lg.table && lg.table.length > 6 ? h('button', { class: 'lnk', onclick: () => { SHOW_TABLE = !SHOW_TABLE; render(); } }, SHOW_TABLE ? 'Kurze Tabelle' : 'Ganze Tabelle') : (lg.url ? h('button', { class: 'lnk', onclick: () => openUrl(lg.url) }, 'Quelle') : null))
       : h('button', { class: 'lnk', onclick: () => go('region') }, 'Alles zur Liga'));
   return h('section', { class: 'fb' }, h('div', { class: 'fh' }, seg), parts, foot);

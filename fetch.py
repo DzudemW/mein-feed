@@ -821,7 +821,7 @@ def fetch_league(lg, hint=0):
     """Tabelle, letzter gespielter Spieltag und nächster Spieltag einer Liga."""
     base = lg.get("hessenschau")
     out = {"id": lg["id"], "name": lg["name"], "short": lg.get("short", lg["name"]),
-           "url": base or lg.get("link", ""), "results": [], "next": [], "table": [], "md_results": 0, "md_next": 0}
+           "url": base or lg.get("link", ""), "link_label": "" if base else lg.get("link_label", ""), "results": [], "next": [], "table": [], "md_results": 0, "md_next": 0}
     if not base:
         out["ok"] = None
         return out
@@ -1240,7 +1240,7 @@ def main():
                     football.append(old)
                 else:
                     football.append({"id": lg["id"], "name": lg["name"], "short": lg.get("short", lg["name"]),
-                                     "url": lg.get("hessenschau") or lg.get("link", ""), "results": [], "next": [],
+                                     "url": lg.get("hessenschau") or lg.get("link", ""), "link_label": "" if lg.get("hessenschau") else lg.get("link_label", ""), "results": [], "next": [],
                                      "table": [], "ok": False})
                 status.append({"name": "Tabelle " + lg["name"], "ok": False, "n": 0, "err": err})
                 log("FEHLER Tabelle", lg["name"], err)

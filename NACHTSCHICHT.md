@@ -81,7 +81,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 
 **Was musst du tun**
 1. `QUELLEN.md` durchsehen und sagen, welche Häkchen anders sein sollen (Frage 1)
-2. Kreisliga A: Variante (a), (b) oder (c) wählen (Frage 2)
+2. ~~Kreisliga A: Variante wählen~~ → (b) gewählt und umgesetzt: Knopf „Tabelle bei fussball.de“
 3. Die stündlichen Weiter-Erinnerungen der Nachtschicht sind abgelaufen, nichts zu löschen
 
 Hinweis: Zwischen 23:25 und 02:35 und ab 02:50 stand die Arbeit wegen des Nutzungslimits still.

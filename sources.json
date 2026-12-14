@@ -1395,11 +1395,12 @@
    "name": "Kreisliga A Bergstraße",
    "short": "Kreisliga A",
    "hessenschau": "",
-   "link": "https://www.google.com/search?q=Kreisliga+A+Bergstra%C3%9Fe+Tabelle",
+   "link": "https://www.google.com/search?q=site%3Afussball.de+Kreisliga+A+Bergstra%C3%9Fe+Herren+Tabelle&btnI=1",
    "keywords": [
     "kreisliga a",
     "a-liga"
-   ]
+   ],
+   "link_label": "Tabelle bei fussball.de"
   },
   {
    "id": "gl",
