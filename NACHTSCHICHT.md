@@ -64,3 +64,24 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 ## Fragen an dich (morgen)
 1. Quellen: Bitte `QUELLEN.md` durchgehen. Welche Häkchen sollen anders sein? (a) passt so, (b) weniger überregionale Zeitungen, (c) mehr Englisch/International, (d) eigene Liste
 2. Kreisliga A Bergstraße: Keine Tabelle bei hessenschau.de. fussball.de verschleiert Ergebnisse absichtlich, Sofascore/FuPa erlauben das Auslesen nicht. (a) nur Berichte wie jetzt (empfohlen), (b) Knopf, der die Tabelle bei fussball.de öffnet, (c) Tabelle selbst aus Berichten pflegen (aufwendig, ungenau)
+
+
+## Abschlussbericht (14.12., 08:50)
+
+**Was ist neu (alles live auf https://dzudemw.github.io/mein-feed/ und in der Android-App, kein Update nötig)**
+- Quellen: FAZ wieder da, neue Kategorie Kultur (Perlentaucher, SZ Kultur), Gesundheit (tagesschau, Ärzteblatt) – 72 Quellen, alle 88 Abrufe ok
+- Lokalfußball: mehr Bilder (Bing-Vorschaubilder), Spielfeld mit Liga-Namen statt leerer Fläche, Tabellenseiten und Berichte aus fremden Fußballkreisen aussortiert
+- Gleiche Geschichte aus mehreren Redaktionen wird besser erkannt (34 → 44 Bündel); in „Vollständige Berichterstattung“ steht oben „Kurz zusammengefasst“
+- Sanftes Ende: Rückblick „Das hast du heute mitgenommen“, nach 15 Min. „Für heute fertig“
+- Web-App installierbar (auch iPhone-Hinweis), Kurzbefehle auf dem Startbildschirm
+- Lighthouse: Ladezeit 97, Barrierefreiheit 100, Best Practices 100
+- 15 Abruf-Tests + 5 App-Tests (inkl. „lernt der Feed wirklich?“) laufen bei jedem Push
+
+**Wo liegt es:** Repo `main`; Quellenliste `QUELLEN.md`; Sicherung des alten Stands im Branch `vor-nachtschicht` (Tags lässt die Umgebung nicht zu)
+
+**Was musst du tun**
+1. `QUELLEN.md` durchsehen und sagen, welche Häkchen anders sein sollen (Frage 1)
+2. Kreisliga A: Variante (a), (b) oder (c) wählen (Frage 2)
+3. Die stündlichen Weiter-Erinnerungen der Nachtschicht sind abgelaufen, nichts zu löschen
+
+Hinweis: Zwischen 23:25 und 02:35 und ab 02:50 stand die Arbeit wegen des Nutzungslimits still.
