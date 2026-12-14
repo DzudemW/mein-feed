@@ -382,10 +382,16 @@ function vForYou() {
   if (cand.length) { const t = cand[0], c = take(R.byImp.filter(x => x.lead.topic === t), 1, used)[0]; if (c) out.push(sec('Blick über den Tellerrand', `Aus „${topicOf(t).n}“, das du selten liest`), story(c)); }
   const rest = take(pool, 10 + MORE, used, { maxTopic: 4 });
   if (rest.length) out.push(sec('Mehr für dich'), rest.map(c => story(c)));
-  const left = pool.filter(c => !used.has(c.id)).length;
-  out.push(h('div', { class: 'done' }, h('div', { class: 'ck' }, ic('check')), h('h3', {}, 'Du bist auf dem Laufenden'),
-    h('p', {}, `Heute: ${st.open || 0} gelesen · ${st.deep || 0} vertieft · ${st.look || 0} nachgeschlagen`),
-    h('div', { class: 'btns' }, h('button', { class: 'btn pri', onclick: () => go('learn') }, ic('bulb'), 'Etwas lernen'), left ? h('button', { class: 'btn', onclick: () => { MORE += 10; render(); } }, `Weitere ${Math.min(10, left)} Meldungen`) : null)));
+  const left = pool.filter(c => !used.has(c.id)).length, mins = Math.round((st.sec || 0) / 60);
+  const enough = MORE >= 20 || mins >= Math.max(15, S.ui.pause || 0);   // ab hier wird nicht mehr zum Weiterscrollen eingeladen
+  const since = new Date(); since.setHours(0, 0, 0, 0);
+  const todayRead = Object.entries(S.read).filter(([, t]) => t >= since.getTime()).sort((a, b) => b[1] - a[1]).map(([id]) => BYID.get(id)).filter(Boolean).slice(0, 3);
+  out.push(h('div', { class: 'done' }, h('div', { class: 'ck' }, ic('check')), h('h3', {}, enough ? 'Für heute fertig' : 'Du bist auf dem Laufenden'),
+    h('p', {}, `Heute: ${st.open || 0} gelesen · ${st.deep || 0} vertieft · ${st.look || 0} nachgeschlagen` + (mins ? ` · ${mins} Min.` : '')),
+    todayRead.length ? h('div', { class: 'recap' }, h('b', {}, 'Das hast du heute mitgenommen'), h('ul', {}, todayRead.map(i => h('li', {}, i.title)))) : null,
+    enough ? h('p', { class: 'note', style: 'margin:10px 0 0' }, 'Mehr Meldungen machen selten klüger. Das nächste Briefing ist morgen früh fertig.') : null,
+    h('div', { class: 'btns' }, h('button', { class: 'btn pri', onclick: () => go('learn') }, ic('bulb'), 'Etwas lernen'),
+      left ? h('button', { class: enough ? 'btn ghost' : 'btn', onclick: () => { MORE += 10; render(); } }, enough ? 'Trotzdem weiterlesen' : `Weitere ${Math.min(10, left)} Meldungen`) : null)));
   return out;
 }
 function vHead() {
@@ -578,10 +584,26 @@ function moreSheet(c) {
     mi('ban', `${label(it)} ausblenden`, () => { setSource(it.sid, false); toast(`${label(it)} ausgeblendet`, 'Rückgängig', () => setSource(it.sid, true)); }),
     mi('share', 'Teilen', () => share(it)), mi('ext', 'Artikel öffnen', () => openArticle(it)));
 }
+/* Kurz zusammengefasst: aus den Teasern mehrerer Redaktionen die Sätze, die jeweils Neues beitragen (mit Quelle) */
+function digest(c, max = 3) {
+  const seenSrc = new Set(), known = new Set(), out = [];
+  const sents = c.items.filter(i => i.summary && (CAT.get(i.sid) || {}).lang !== 'en').flatMap(i => i.summary.replace(/\s*(…|\.\.\.)$/, '').replace(/([.!?])\s+(?=[A-ZÄÖÜ„"])/g, '$1\u0001').split('\u0001')
+    .filter(x => x.length >= 40 && x.length <= 260 && /[.!?]$/.test(x)).map(x => ({ it: i, x, t: toks(x) })));
+  for (const w of c.lead._tok || toks(c.lead.title)) known.add(w);
+  const core = sents.find(s => s.it === c.lead);   // Kern der Meldung: erster Satz der Hauptmeldung
+  if (core) { out.push(core); seenSrc.add(core.it.source); for (const w of core.t) known.add(w); }
+  while (out.length < max) { let best = null, bs = 0;
+    for (const s of sents) { if (seenSrc.has(s.it.source)) continue; let n = 0; for (const w of s.t) if (!known.has(w)) n++;
+      if (n > bs) { bs = n; best = s; } }
+    if (!best || bs < 3) break; out.push(best); seenSrc.add(best.it.source); for (const w of best.t) known.add(w); }
+  return out;
+}
 function coverageSheet(c) {
   const by = {}; for (const i of c.items) (by[i.source] = by[i.source] || []).push(i);
+  const dg = digest(c);
   const countries = new Set(c.items.map(i => (CAT.get(i.sid) || {}).country).filter(Boolean));
   sheet('Vollständige Berichterstattung', `${c.items.length} Berichte aus ${Object.keys(by).length} Redaktionen` + (countries.size > 1 ? ` · ${[...countries].join(', ')}` : ''),
+    dg.length >= 2 ? h('div', { class: 'digest' }, h('b', {}, 'Kurz zusammengefasst'), h('ul', {}, dg.map(d => h('li', {}, d.x + ' ', h('span', { class: 'by' }, d.it.source))))) : null,
     c.items.slice().sort((a, b) => b.ts - a.ts).map(i => h('a', { class: 'cv', href: i.url, onclick: e => { e.preventDefault(); openArticle(i); } }, sbadge(i.source), h('div', { class: 'tx' }, h('b', {}, `${label(i)} · ${ago(i.ts)}${i.depth ? ' · Hintergrund' : ''}`), h('span', {}, i.title)))),
     h('p', { class: 'note', style: 'margin-top:12px' }, 'Tipp: Lies dieselbe Geschichte bei einer zweiten Redaktion. Unterschiede in Auswahl und Gewichtung schärfen den Blick.'));
 }
@@ -748,5 +770,5 @@ if (NATIVE) {
   setTimeout(() => checkUpdate(false), 2500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 } else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
+window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, digest, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
 })();

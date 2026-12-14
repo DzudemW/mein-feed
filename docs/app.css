@@ -267,3 +267,11 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 :root[data-dark] .tsel .ic{background:hsl(var(--h) 30% 18%);color:hsl(var(--h) 60% 74%)}
 .tsel[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Kurz zusammengefasst (mehrere Redaktionen) und Rückblick am Ende */
+.digest{background:var(--brand-soft);border-radius:var(--r-md);padding:12px 14px;margin:4px 0 14px}
+.digest b,.recap b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--brand);margin-bottom:6px}
+.digest ul,.recap ul{margin:0;padding-left:18px;display:grid;gap:6px}.digest li{font-size:.92rem;line-height:1.45}
+.digest .by{font-size:.78rem;font-weight:650;color:var(--text-3);white-space:nowrap}
+.recap{text-align:left;background:var(--surface-2);border-radius:var(--r-md);padding:12px 14px;margin:12px 0 4px}.recap li{font-size:.9rem;line-height:1.4}
+.btn.ghost{background:none;box-shadow:none;color:var(--text-3)}

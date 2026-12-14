@@ -73,6 +73,16 @@ setTimeout(()=>{const F=[];try{
   if(m.rank().byScore.some(x=>x.id===first.id))F.push('Daumen runter blendet nicht aus');
   const t0=A.a;m.S.lastDecay=new Date(Date.now()-10*864e5).toISOString().slice(0,10);m.decay();
   if(!(m.S.t.tech.a<t0&&m.S.t.tech.a>1))F.push('Vergessen wirkt nicht ('+t0.toFixed(2)+' → '+m.S.t.tech.a.toFixed(2)+')');
+  // Kurz zusammengefasst: neue Sätze aus verschiedenen Redaktionen, Wiederholungen fallen weg
+  const mk=(src,sum)=>({source:src,sid:'x',title:'Bundestag beschließt den Haushalt für das kommende Jahr',summary:sum});
+  const L=mk('A','Der Bundestag hat den Haushalt für das kommende Jahr mit knapper Mehrheit beschlossen. Die Opposition stimmte geschlossen dagegen.');
+  const cl={lead:L,items:[L,mk('B','Der Bundestag hat den Haushalt für das kommende Jahr mit knapper Mehrheit beschlossen.'),
+    mk('C','Ökonomen warnen vor steigenden Zinslasten, weil die Neuverschuldung deutlich wächst. Der Finanzminister verteidigt die Pläne.'),mk('D','Kurz.')]};
+  const dg=m.digest(cl);
+  if(dg.length!==2||dg[0].it.source!=='A'||dg[1].it.source!=='C')F.push('Zusammenfassung: '+JSON.stringify(dg.map(d=>d.it.source+': '+d.x)));
+  // Sanftes Ende: nach viel Nachladen kein Einladen zum Weiterscrollen mehr
+  m.go('foryou');for(let i=0;i<3;i++){const b=[...document.querySelectorAll('.done .btn')].find(x=>/Weitere|Trotzdem/.test(x.textContent));if(b)b.click();}
+  if(!/Für heute fertig/.test(document.querySelector('.done h3').textContent))F.push('kein „Für heute fertig“');
   var info='Technik Platz '+b.tech.toFixed(1)+' → '+a.tech.toFixed(1)+', Sport '+b.sport.toFixed(1)+' → '+a.sport.toFixed(1);
 }catch(e){F.push('Treiber: '+e.message);}
 document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Lernen: '+info;},1200);
