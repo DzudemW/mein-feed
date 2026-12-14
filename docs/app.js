@@ -182,6 +182,7 @@ function reasons(c) {
   if (c.n >= 3) out.push(`${c.n} Zeitungen berichten darüber, das Thema ist wichtig.`);
   if (w.rec > .8) out.push('Gerade erst erschienen.');
   if (it.depth) out.push('Hintergrundstück, das erklärt statt nur meldet.');
+  if (it.kind === 'local' && !it._follow) out.push(it.league ? 'Fußball aus deiner Region.' : 'Neues aus deiner Region.');
   if (w.nt < 3 || (w.t - w.mt) > .2) out.push('Der Feed probiert aus, ob dich das auch interessiert.');
   if (!out.length) out.push('Allgemein relevante Meldung aus deinen Quellen.');
   return out;
@@ -745,5 +746,5 @@ if (NATIVE) {
   setTimeout(() => checkUpdate(false), 2500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 } else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
+window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
 })();

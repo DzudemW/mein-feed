@@ -53,6 +53,32 @@ window.__err=[];addEventListener('error',e=>__err.push(e.message+' @'+e.lineno))
 addEventListener('unhandledrejection',e=>__err.push('promise: '+(e.reason&&e.reason.message||e.reason)));
 localStorage.clear();localStorage.setItem('meinfeed-v3',JSON.stringify(%s));
 </script>"""
+LEARN = """<script>
+// Lernt der Feed? Daumen hoch für Technik, runter für Sport, dann Rangfolge, Begründung, Ausblenden und Vergessen prüfen.
+setTimeout(()=>{const F=[];try{
+  const m=__mf, pos=t=>{const r=m.rank().byScore, i=r.map((c,k)=>c.lead.topic===t?k:-1).filter(k=>k>=0);return i.reduce((a,b)=>a+b,0)/i.length;};
+  const tech=m.ITEMS.filter(i=>i.topic==='tech'), sport=m.ITEMS.filter(i=>i.topic==='sport');
+  if(!tech.length||!sport.length)F.push('keine Testdaten');
+  const b={tech:pos('tech'),sport:pos('sport')};
+  for(let r=0;r<4;r++){for(const it of tech)m.feedback(it,'up');for(const it of sport)m.feedback(it,'down');}
+  m.reset();const a={tech:pos('tech'),sport:pos('sport')};
+  if(!(a.tech<b.tech))F.push('Technik nicht nach oben ('+b.tech.toFixed(1)+' → '+a.tech.toFixed(1)+')');
+  if(!(a.sport>b.sport))F.push('Sport nicht nach unten ('+b.sport.toFixed(1)+' → '+a.sport.toFixed(1)+')');
+  const A=m.S.t.tech, B=m.S.t.sport;
+  if(!(A.a/(A.a+A.b)>.8))F.push('Technik-Gewicht zu klein');
+  if(!(B.a/(B.a+B.b)<.3))F.push('Sport-Gewicht zu groß');
+  const c=m.rank().byScore.find(c=>c.lead.topic==='tech'), why=m.reasons(c);
+  if(!why.some(w=>w.startsWith('Du liest oft')))F.push('Begründung fehlt: '+why.join(' / '));
+  const first=m.rank().byScore[0];m.S.rated[first.lead.id]='down';m.reset();
+  if(m.rank().byScore.some(x=>x.id===first.id))F.push('Daumen runter blendet nicht aus');
+  const t0=A.a;m.S.lastDecay=new Date(Date.now()-10*864e5).toISOString().slice(0,10);m.decay();
+  if(!(m.S.t.tech.a<t0&&m.S.t.tech.a>1))F.push('Vergessen wirkt nicht ('+t0.toFixed(2)+' → '+m.S.t.tech.a.toFixed(2)+')');
+  var info='Technik Platz '+b.tech.toFixed(1)+' → '+a.tech.toFixed(1)+', Sport '+b.sport.toFixed(1)+' → '+a.sport.toFixed(1);
+}catch(e){F.push('Treiber: '+e.message);}
+document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Lernen: '+info;},1200);
+</script>"""
+SEED = "<script>let __s=42;Math.random=()=>(__s=(__s*1103515245+12345)%2147483648)/2147483648;</script>"
+
 STEPS = """<script>
 const views=['foryou','head','region','learn','saved','search','profile','sources','topics','follow','learned','status'];
 let k=0;const done=[];
@@ -80,7 +106,8 @@ def main():
     json.dump({"versionCode": 0}, open(os.path.join(tmp, "app.json"), "w"))
     page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
     cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}},
-             "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"}}
+             "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"},
+             "lernen": {"v": 3, "onboarded": True, "_learn": True}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -89,7 +116,9 @@ def main():
     port, failed = srv.server_address[1], 0
     for name, state in cases.items():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
-        if state.get("_query"):  # Start über einen Kurzbefehl des Startbildschirms
+        if state.get("_learn"):  # Zufall fest, damit das Thompson-Sampling wiederholbar ist
+            html = html.replace("</title>", "</title>" + SEED, 1).replace("</body>", LEARN + "</body>")
+        elif state.get("_query"):  # Start über einen Kurzbefehl des Startbildschirms
             html = html.replace("</body>", "<script>setTimeout(()=>{const v=__mf.VIEW;document.title=__err.length?'FEHLER '+__err.join(' | '):(v==='region'&&history.state.view==='region'?'OK Kurzbefehl öffnet '+v:'FEHLER Ansicht '+v);},1500)</script></body>")
         else:
             html = html.replace("</body>", (STEPS if state.get("onboarded") else "<script>setTimeout(()=>{document.title=__err.length?'FEHLER '+__err.join(' | '):'OK Einführung';},1500)</script>") + "</body>")

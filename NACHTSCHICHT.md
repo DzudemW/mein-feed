@@ -32,7 +32,7 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 3. [x] Kreisliga A Bergstraße: Tabelle gesucht – gibt es bei hessenschau nicht (Frage 2), Berichte laufen weiter
 4. [x] Quellenliste zum Abhaken (`QUELLEN.md`) + neue Vorschläge für Kultur und Gesundheit geprüft
 5. [x] PWA: Installieren-Knopf, iPhone-Hinweis, Manifest mit Kurzbefehlen, Lighthouse-Workflow (Ergebnisse auswerten → Paket 9)
-6. [ ] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
+6. [x] Lernender Feed: Tests der Rangfolge, Feinschliff „Warum sehe ich das?“
 7. [ ] Lokalfußball mit Bildern: Bing-Vorschaubilder, Vereinsfarben statt leerer Fläche
 8. [ ] Klüger: „Für heute fertig“-Abschluss, kurze Zusammenfassung je Geschichte aus mehreren Teasern
 9. [ ] Qualität: Dubletten-Feinschliff, Leistung, Barrierefreiheit
@@ -49,7 +49,8 @@ Alles Persönliche (Bewertungen, Quellenauswahl, Gelerntes) bleibt im Gerät (lo
 - 23:30 Paket 6: Web-App: Kurzbefehle auf dem Startbildschirm (Schlagzeilen, Region, Wissen, Gemerkt), „Als App installieren“ in Chrome, Hinweis für iPhone (Teilen → Zum Home-Bildschirm), Manifest vervollständigt, Lighthouse-Messung als Workflow (montags + auf Abruf), Test für Kurzbefehle
 - 23:25–02:35 Pause (Nutzungslimit), danach weiter
 - 23:24 Lighthouse (Handy, Live-Seite): Ladezeit 95, Barrierefreiheit 94, Best Practices 100, Auffindbarkeit 100
-- 02:45 Paket 7: Lighthouse-Hinweise umgesetzt: Grauschrift kontrastreicher (4,4 → 5,3 : 1, Barrierefreiheit), Skripte mit `defer` (blockieren das erste Zeichnen nicht mehr). Lighthouse-Zusammenfassung nennt jetzt die betroffenen Stellen
+- 02:37 Paket 7: Lighthouse-Hinweise umgesetzt: Grauschrift kontrastreicher (4,4 → 5,3 : 1, Barrierefreiheit), Skripte mit `defer` (blockieren das erste Zeichnen nicht mehr). Lighthouse-Zusammenfassung nennt jetzt die betroffenen Stellen → danach Ladezeit 97, Barrierefreiheit 100
+- 02:45 Paket 8: Lern-Test: Chrome simuliert Daumen hoch für Technik und runter für Sport; geprüft wird, dass Technik nach oben und Sport nach unten wandert (Platz 45 → 16 bzw. 26 → 48), die Begründung „Du liest oft …“ erscheint, Daumen runter ausblendet und älteres Lernen langsam verblasst. „Warum du das siehst“ nennt jetzt auch Regionales
 ## Annahmen
 - `sources.json` bleibt das Format (statt sources.yml): die Pipeline braucht dann keine Zusatzbibliothek. Zum Abhaken gibt es `QUELLEN.md`.
 - „Android-App als PWA“: Die native App (Capacitor) gibt es schon; ich verbessere zusätzlich die PWA, beide nutzen dieselbe Oberfläche.
