@@ -51,7 +51,7 @@ jobs:
           print(text)
           open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text + "\n")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lighthouse-bericht
           path: bericht.report.html
