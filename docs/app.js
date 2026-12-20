@@ -122,11 +122,11 @@ function followMatchers() { const out = [], b = '(?:^|[^a-zäöüß0-9])';
   return out; }
 
 /* ═════════════ Daten und Rangfolge ═════════════ */
-let D = null, ALL = [], ITEMS = [], BYID = new Map(), CAT = new Map(), RANK = null, loadErr = false, loadedAt = 0, bootAt = Date.now();
+let D = null, ALL = [], ITEMS = [], VIDS = [], BYID = new Map(), CAT = new Map(), RANK = null, loadErr = false, loadedAt = 0, bootAt = Date.now();
 let INSTALL = null;   // Chrome/Edge: Installationsangebot für die Web-App
 const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let VIEW = 'foryou', HEAD_TOPIC = 'all', LEAGUE = '', MORE = 0, QUERY = '', SHOW_TABLE = false, PREV_VISIT = S.lastVisit || 0, NEWCOUNT = 0;
+let VIEW = 'foryou', HEAD_TOPIC = 'all', VTOPIC = 'all', LEAGUE = '', MORE = 0, QUERY = '', SHOW_TABLE = false, PREV_VISIT = S.lastVisit || 0, NEWCOUNT = 0;
 const JUSTDOWN = new Set();
 const srcOn = sid => { if (sid in S.src) return !!S.src[sid]; const c = CAT.get(sid); return c ? c.on !== false : true; };
 const label = it => it.source + (it.sec ? ' · ' + it.sec : '');
@@ -138,7 +138,7 @@ function prepare(data) {
   BYID = new Map(ALL.map(i => [i.id, i])); filterItems();
   const lg = (D.leagues || []).map(l => l.id); if (!lg.includes(LEAGUE)) LEAGUE = lg.includes(S.league) ? S.league : (lg[0] || '');
 }
-function filterItems() { ITEMS = ALL.filter(i => srcOn(i.sid)); RANK = null; SAM = { t: {}, s: {} }; MORE = 0; JUSTDOWN.clear();
+function filterItems() { ITEMS = ALL.filter(i => i.kind !== 'video' && srcOn(i.sid)); VIDS = ALL.filter(i => i.kind === 'video' && i.vid && srcOn(i.sid)); RANK = null; SAM = { t: {}, s: {} }; MORE = 0; JUSTDOWN.clear();
   NEWCOUNT = PREV_VISIT ? ITEMS.filter(i => i.ts > PREV_VISIT && i.kind !== 'local' && !S.read[i.id]).length : 0; }
 function scoreItem(it, now) {
   const t = sample('t', it.topic), s = sample('s', it.source);
@@ -202,6 +202,7 @@ const I = {
   down: '<path d="M17 14V3M9 18.1 10 14H4.2a2 2 0 0 1-2-2.4l1.4-7A2 2 0 0 1 5.5 3H17v11l-4 8a3 3 0 0 1-4-3.9Z"/>',
   save: '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
   share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/>',
+  play: '<path d="M8 5.5v13l11-6.5z"/>',
   more: '<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
   book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
@@ -295,6 +296,40 @@ function story(c, variant = 'list') {
 }
 const sec = (title, sub, more) => h('div', { class: 'sec' }, h('h2', {}, title, sub ? h('small', {}, sub) : null), more || null);
 
+/* Kurzvideos: offizielle, seriöse YouTube-Kanäle. Nichts wird geladen, bevor man ein Video antippt. */
+function videoPick(n, perSrc, topic) {
+  const now = Date.now(), cnt = {}, pool = VIDS.filter(v => S.rated[v.id] !== 'down' && (!topic || topic === 'all' || v.topic === topic));
+  for (const v of pool) v._vs = scoreItem(v, now) + (now - v.ts < 48 * 36e5 ? .12 : 0) + (v.short ? .04 : 0) - (S.read[v.id] ? 1 : 0);
+  const out = []; for (const v of pool.sort((a, b) => b._vs - a._vs)) { if (out.length >= n) break; if (perSrc && (cnt[v.sid] || 0) >= perSrc) continue; cnt[v.sid] = (cnt[v.sid] || 0) + 1; out.push(v); }
+  return out;
+}
+function videoCard(it) {
+  const im = img(it.img, 'vimg');
+  return h('button', { class: 'vcard' + (it.short ? ' short' : '') + (S.read[it.id] ? ' read' : ''), 'aria-label': 'Video ansehen: ' + it.title, onclick: () => videoSheet(it) },
+    h('span', { class: 'vthumb' }, im, h('span', { class: 'play' }, ic('play'))),
+    h('span', { class: 'vmeta' }, h('span', { class: 'vsrc' }, it.source, h('span', { class: 'dotsep' }), ago(it.ts)), h('b', {}, it.title)));
+}
+function videoRow(it) {
+  const im = img(it.img, 'vimg');
+  return h('button', { class: 'vrow' + (S.read[it.id] ? ' read' : ''), 'aria-label': 'Video ansehen: ' + it.title, onclick: () => videoSheet(it) },
+    h('span', { class: 'vthumb' + (it.short ? ' short' : '') }, im, h('span', { class: 'play' }, ic('play'))),
+    h('span', { class: 'vmeta' }, h('span', { class: 'vsrc' }, it.source, h('span', { class: 'dotsep' }), ago(it.ts), it.short ? h('span', { class: 'tag' }, 'Kurz') : null), h('b', {}, it.title)));
+}
+function watched(it) { feedback(it, 'click'); if (!S.read[it.id]) { S.read[it.id] = Date.now(); stat('open', it.topic); } saveNow(); }
+function videoSheet(it) {
+  watched(it);
+  const frame = h('iframe', { class: 'vframe' + (it.short ? ' short' : ''), title: it.title, referrerpolicy: 'strict-origin-when-cross-origin', allowfullscreen: true,
+    allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(it.vid) + '?autoplay=1&playsinline=1&rel=0' });
+  const bar = h('div', { class: 'vacts' });
+  const draw = () => { const r = S.rated[it.id], saved = S.saved.some(x => x.id === it.id);
+    const ab = (n, on, lab, fn) => { const b = h('button', { class: 'ab' + (on ? ' on' : ''), 'aria-label': lab, title: lab, 'aria-pressed': on ? 'true' : 'false', onclick: fn }); b.append(ic(n)); return b; };
+    bar.replaceChildren(ab('up', r === 'up', 'Mehr davon', () => { rate(it, 'up', it.id); draw(); }), ab('down', r === 'down', 'Weniger davon', () => { rate(it, 'down', it.id); draw(); }),
+      ab('save', saved, saved ? 'Gemerkt' : 'Merken', () => { toggleSave(it); draw(); }), h('span', { style: 'flex:1' }),
+      h('button', { class: 'btn', onclick: () => openUrl(it.url) }, ic('ext'), 'Bei YouTube öffnen')); };
+  draw();
+  sheet(it.title, label(it) + ' · ' + ago(it.ts), h('div', { class: 'vwrap' }, frame), it.summary ? h('p', { class: 'sum', style: 'margin:0 0 12px' }, it.summary) : null, bar);
+}
+
 /* Wissenskarte */
 function knowCard(k, big) {
   if (!k) return null;
@@ -371,8 +406,8 @@ function vForYou() {
   out.push(h('div', { class: 'brief' }, h('div', { class: 'ring', style: `--p:${Math.round(readBrief / brief.length * 100)}`, 'data-v': `${readBrief}/${brief.length}` }),
     h('div', {}, h('b', {}, readBrief >= brief.length ? 'Briefing gelesen' : 'Dein Briefing'), h('span', {}, `${brief.length} Geschichten · ca. ${brief.length * 2} Minuten` + (NEWCOUNT ? ` · ${NEWCOUNT} neu seit deinem letzten Besuch` : '')))));
   out.push(story(brief[0], 'hero'), brief.slice(1).map(c => story(c)));
-  const K = knowPool(); const due = dueGloss();
-  if (K.length || due) out.push(sec('Klüger in 2 Minuten', 'Wissen statt Weiterscrollen', h('button', { class: 'more', onclick: () => go('learn') }, 'Alles')), h('div', { class: 'rail' }, due ? reviewCard(due) : null, K.slice(0, 5).map(k => knowCard(k))));
+  const vids = videoPick(8, 2), due = dueGloss();
+  if (vids.length || due) out.push(sec('Kurz erklärt', 'Videos zu deinen Themen', h('button', { class: 'more', onclick: () => go('learn') }, 'Alle')), h('div', { class: 'rail' }, due ? reviewCard(due) : null, vids.map(videoCard)));
   const fb = football(false);
   if (fb) { const am = R.byScore.filter(c => c.lead.topic === 'amateur'), mine = am.filter(c => c.lead.league === LEAGUE);
     out.push(sec('Amateurfußball', null, h('button', { class: 'more', onclick: () => go('region') }, 'Mehr')), fb, take(mine.length ? mine : am, 2, used).map(c => story(c, 'compact'))); }
@@ -419,6 +454,13 @@ function vRegion() {
 }
 function vLearn() {
   const K = (D && D.knowledge) || [], R = rank(), out = [h('div', { class: 'hero-head' }, h('h1', {}, 'Wissen'), h('p', {}, 'Jeden Tag ein bisschen klüger'))];
+  const vt = TOPIC_ORDER.filter(t => VIDS.some(v => v.topic === t));
+  if (VTOPIC !== 'all' && !vt.includes(VTOPIC)) VTOPIC = 'all';
+  const vl = videoPick(20, 0, VTOPIC);
+  if (VIDS.length) out.push(sec('Videos', 'Kurz und von seriösen Kanälen'),
+    h('div', { class: 'chips' }, h('button', { class: 'chip' + (VTOPIC === 'all' ? ' on' : ''), onclick: () => { VTOPIC = 'all'; render(); } }, 'Alle'),
+      vt.map(t => h('button', { class: 'chip' + (VTOPIC === t ? ' on' : ''), onclick: () => { VTOPIC = t; haptic(); render(); } }, topicOf(t).n))),
+    h('div', { class: 'vlist' }, vl.map(videoRow)));
   const due = dueGloss(); if (due) out.push(h('div', { style: 'margin-top:14px' }, reviewCard(due)));
   const tfa = K.find(k => k.type === 'tfa'); if (tfa) out.push(sec('Artikel des Tages'), knowCard(tfa, true));
   const wus = K.filter(k => k.type === 'wusstest'); if (wus.length) out.push(sec('Schon gewusst?'), h('div', { class: 'rail' }, wus.map(k => knowCard(k))));
@@ -580,7 +622,7 @@ function sheet(title, lead, ...content) {
   ov.append(h('div', { class: 'sh', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('div', { class: 'grab' }), h('h3', {}, title), lead ? h('p', { class: 'lead' }, lead) : null, content));
   document.getElementById('layer').append(ov); SHEET = ov; history.pushState({ sheet: 1, view: VIEW }, ''); return ov;
 }
-function closeSheet(silent) { if (SHEET) { SHEET.remove(); SHEET = null; } }
+function closeSheet(silent) { if (SHEET) { SHEET.querySelectorAll('iframe').forEach(f => { f.src = 'about:blank'; f.remove(); }); SHEET.remove(); SHEET = null; } }
 function moreSheet(c) {
   const it = c.lead, T = topicOf(it.topic);
   const mi = (icn, text, fn) => h('button', { class: 'mi', onclick: () => { history.back(); setTimeout(fn, 30); } }, ic(icn), text);
@@ -783,5 +825,5 @@ if (NATIVE) {
   setTimeout(() => checkUpdate(false), 2500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 } else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, digest, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; } };   // für Tests
+window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, digest, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; }, get VIDS() { return VIDS; } };   // für Tests
 })();

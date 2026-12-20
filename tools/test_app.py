@@ -21,7 +21,8 @@ def testfeed():
     now = int(time.time() * 1000)
     conf = json.load(open(os.path.join(ROOT, "sources.json"), encoding="utf-8"))
     sources = [{k: v for k, v in s.items() if k not in ("feeds", "site", "domains", "per_feed", "fixed_topic")} for s in conf["sources"]]
-    on = [s for s in sources if s.get("on")]
+    on = [s for s in sources if s.get("on") and s.get("kind") != "video"]
+    vsrc = [s for s in sources if s.get("on") and s.get("kind") == "video"]
     topics = ["politik", "welt", "wirtschaft", "tech", "wissen", "sport", "kultur", "panorama", "region", "amateur"]
     items = []
     for n in range(60):
@@ -32,6 +33,11 @@ def testfeed():
                       "title": "Testmeldung %d über %s mit einer etwas längeren Überschrift" % (n, t), "summary": "Kurzer Teaser zur Meldung %d." % n,
                       "url": "https://example.org/%d" % n, "img": "" if n % 3 else "data:image/gif;base64,R0lGODlhAQABAAAAACw=", "ts": now - n * 1800000,
                       "depth": n % 7 == 0, "cluster": "c%d" % (n // 2 if n < 10 else n)})
+    for n in range(18):  # Kurzvideos der Video-Quellen (Kanäle), je Kanal ein festes Thema
+        s = vsrc[n % len(vsrc)]
+        items.append({"id": "v%d" % n, "sid": s["id"], "source": s["name"], "sec": "", "domain": "youtube.com", "topic": s.get("topic", "politik"), "league": "", "kind": "video",
+                      "title": "Testvideo %d von %s" % (n, s["name"]), "summary": "Kurzer Videotext %d." % n, "vid": "TESTVID%04d" % n, "short": n % 3 == 0,
+                      "url": "https://www.youtube.com/watch?v=TESTVID%04d" % n, "img": "", "ts": now - n * 3600000, "depth": False, "cluster": "v%d" % n})
     football = [{"id": "kol", "name": "Kreisoberliga Bergstraße", "short": "Kreisoberliga", "ok": True, "md_results": 17, "md_next": 18, "url": "https://example.org",
                  "results": [{"d": "29.11.2026 14:30", "h": "VfL Birkenau", "g": "SSG Einhausen", "s": "3:4"}],
                  "next": [{"d": "28.02.2027 14:30", "h": "FSV Rimbach", "g": "FC Bensheim", "s": ""}],
@@ -102,6 +108,37 @@ setTimeout(()=>{const F=[];try{
 }catch(e){F.push('Treiber: '+e.message);}
 document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Farben';},1200);
 </script>"""
+VIDEOS = """<script>
+setTimeout(()=>{const F=[];try{
+  const m=__mf, q=s=>document.querySelectorAll(s);
+  m.go('foryou');
+  if(q('.vcard').length<3)F.push('Startseite: zu wenige Videokarten ('+q('.vcard').length+')');
+  if(q('.vcard').length>8)F.push('Startseite: mehr als 8 Videokarten');
+  if(m.ITEMS.some(i=>i.kind==='video'))F.push('Videos im Nachrichtenstrom');
+  if([...q('.story .hl')].some(e=>/Testvideo/.test(e.textContent)))F.push('Video im Briefing/Nachrichtenstrom');
+  if([...q('.sec h2')].some(e=>/Klüger in 2 Minuten/.test(e.textContent)))F.push('„Klüger in 2 Minuten“ noch da');
+  if(q('iframe').length)F.push('Player läuft schon vor dem Antippen');
+  const first=q('.vcard')[0];first.click();
+  const fr=q('#layer iframe');
+  if(fr.length!==1||!/youtube-nocookie\\.com\\/embed\\/TESTVID/.test(fr[0].src)||!/autoplay=1/.test(fr[0].src))F.push('Sheet ohne Player: '+fr.length);
+  if(![...q('#layer .btn')].some(b=>/Bei YouTube öffnen/.test(b.textContent)))F.push('Knopf „Bei YouTube öffnen“ fehlt');
+  const id=first&&m.VIDS.find(v=>fr[0].src.includes(v.vid)).id;
+  if(!m.S.read[id])F.push('Video zählt nicht als gelesen');
+  q('#layer .vacts .ab')[0].click();
+  if(m.S.rated[id]!=='up')F.push('Daumen hoch wirkt nicht');
+  history.back();
+  setTimeout(()=>{try{
+    if(q('iframe').length)F.push('iframe nach Schließen noch da');
+    m.go('learn');
+    const rows=q('.vrow').length, chips=[...q('.chips .chip')].filter(c=>/Alle|Politik|Sport|Wissen|Region/.test(c.textContent)).length;
+    if(rows<5)F.push('Wissen: zu wenige Videos ('+rows+')');
+    if(chips<3)F.push('Wissen: Filter fehlen');
+    const sp=[...q('.chips .chip')].find(c=>c.textContent==='Sport');if(sp){sp.click();if(![...q('.vrow')].every(r=>/Sportschau/.test(r.textContent))||!q('.vrow').length)F.push('Themenfilter Sport');}
+    if(!/Videos/.test(q('.sec h2')[0].textContent))F.push('„Videos“ nicht ganz oben im Wissen-Tab');
+  }catch(e){F.push('Treiber2: '+e.message);}
+  document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Videos';},400);
+}catch(e){F.push('Treiber: '+e.message);document.title='FEHLER '+__err.concat(F).join(' | ');}},1200);
+</script>"""
 SEED = "<script>let __s=42;Math.random=()=>(__s=(__s*1103515245+12345)%2147483648)/2147483648;</script>"
 
 STEPS = """<script>
@@ -133,6 +170,7 @@ def main():
     cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}},
              "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"},
              "farben": {"v": 3, "onboarded": True, "_farben": True, "ui": {"theme": "dark", "accent": "ozean", "bg": "schwarz", "img": True, "fs": 1, "pause": 20}},
+             "videos": {"v": 3, "onboarded": True, "_videos": True, "ui": {"theme": "light", "img": False, "fs": 1, "pause": 0}},
              "lernen": {"v": 3, "onboarded": True, "_learn": True}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -144,6 +182,8 @@ def main():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
         if state.get("_learn"):  # Zufall fest, damit das Thompson-Sampling wiederholbar ist
             html = html.replace("</title>", "</title>" + SEED, 1).replace("</body>", LEARN + "</body>")
+        elif state.get("_videos"):  # Videoreihe, Player erst nach Tippen, iframe weg nach Schließen
+            html = html.replace("</body>", VIDEOS + "</body>")
         elif state.get("_farben"):  # Akzentfarbe und Hintergrund gesetzt, ohne Aufblitzen und nach applyTheme
             html = html.replace("</body>", FARBEN + "</body>")
         elif state.get("_query"):  # Start über einen Kurzbefehl des Startbildschirms

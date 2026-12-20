@@ -423,6 +423,25 @@ def fetch_source(src):
     raise last or ValueError("keine Feed-Adresse")
 
 
+VID_DROP = re.compile(r"abonnier|mehr infos?|folgt uns|folge uns|follow|newsletter|impressum|datenschutz|instagram|tiktok|whatsapp|facebook|\bkanal\b|mitglied|spotify|podcast.?app|©", re.I)
+VID_URL = re.compile(r"https?://\S+|www\.\S+")
+VID_HASH = re.compile(r"(?:^|\s)#[\w-]+")
+VID_ID = re.compile(r"(?:v=|/shorts/|/embed/)([\w-]{11})")
+
+
+def video_teaser(desc, n=200):
+    """Teaser aus der YouTube-Beschreibung: ohne Links, Hashtags und Werbezeilen („Abonnieren“, „Mehr Infos“ …)."""
+    out = []
+    for line in html.unescape(desc or "").splitlines():
+        line = line.strip()
+        if not line or VID_DROP.search(line):
+            continue
+        line = VID_HASH.sub(" ", VID_URL.sub(" ", line)).strip(" -–|:▶►➡👉")
+        if len(line) >= 8:
+            out.append(line)
+    return clean(" ".join(out), n)
+
+
 def build_items(src, rows, kind, max_age_h, gn=None, allowed=None, by_domain=None):
     items = []
     per = src.get("per_feed", PER_FEED)
@@ -486,6 +505,13 @@ def build_items(src, rows, kind, max_age_h, gn=None, allowed=None, by_domain=Non
             it["sec"] = src["section"]
         if src.get("lang", "de") != "de":
             it["lang"] = src["lang"]
+        if kind == "video":  # YouTube: nur Titel, Teaser, Vorschaubild-Link und Video-ID (keine Videodateien)
+            m = VID_ID.search(link)
+            vid = r.get("vid") or (m.group(1) if m else "")
+            if not vid:
+                continue
+            it.update(vid=vid, short="/shorts/" in link, img="https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid,
+                      summary=video_teaser(r["desc"]), depth=False, enriched=True)
         items.append(it)
     return items
 
@@ -1159,6 +1185,7 @@ def main():
     ALIASES.update(conf.get("aliases", {}))
     ages = conf.get("max_age_hours", {})
     age_news, age_local, age_deep = ages.get("news", 72), ages.get("local", 336), ages.get("deep", 504)
+    age_video = ages.get("video", 120)
     catalog = conf.get("sources", [])
     by_domain = {}
     for c in sorted(catalog, key=lambda c: c.get("kind") != "local"):  # Lokalquellen zuerst
@@ -1178,7 +1205,7 @@ def main():
         try:
             rows, used = fetch_source(src)
             kind = src.get("kind", "news")
-            age = age_deep if src.get("deep") else (age_local if kind == "local" else age_news)
+            age = age_deep if src.get("deep") else (age_local if kind == "local" else age_video if kind == "video" else age_news)
             got = build_items(src, rows, kind, age)
             return src, got, {"id": src["id"], "name": label, "ok": True, "n": len(got), "feed": used}
         except Exception as e:  # noqa: BLE001
@@ -1223,7 +1250,7 @@ def main():
                 # Ausfall: letzte Meldungen dieser Quelle behalten
                 old = [dict(i) for i in prev_items.values()
                        if i.get("feedname") == st["name"] and NOW.timestamp() * 1000 - i.get("ts", 0)
-                       < (age_deep if i.get("depth") else age_local if i.get("kind") == "local" else age_news) * 3.6e6]
+                       < (age_deep if i.get("depth") else age_local if i.get("kind") == "local" else age_video if i.get("kind") == "video" else age_news) * 3.6e6]
                 st["kept"] = len(old)
                 got = old
                 log("FEHLER", st["name"], st.get("err"), "→ behalte", len(old))
@@ -1273,6 +1300,8 @@ def main():
     keep = {}
     for it in items:
         k1, k2 = norm_url(it["url"]), re.sub(r"\W+", " ", it["title"].lower()).strip()
+        if it["kind"] == "video":  # Videos nie mit Meldungen gleicher Überschrift verschmelzen
+            k2 = k1
         first = keep.get(k1) or keep.get(k2)
         if first:  # gleiche Meldung aus zweiter Quelle: fehlende Teile übernehmen
             for f in ("img", "summary"):
@@ -1346,7 +1375,13 @@ def main():
         if it["kind"] == "local":
             it["topic"], it["league"] = local_topic(it, kw, words)
 
-    cluster(items)
+    news_items = [i for i in items if i["kind"] != "video"]
+    cluster(news_items)  # Videos nicht bündeln: jedes bleibt seine eigene Geschichte
+    for it in items:
+        if it["kind"] == "video":
+            it["cluster"] = it["id"]
+    vids = [i for i in items if i["kind"] == "video"]
+    log("Videos: %d (%d Shorts) aus %d Kanälen" % (len(vids), sum(1 for v in vids if v.get("short")), len({v["sid"] for v in vids})))
     items.sort(key=lambda i: -i["ts"])
     deep = [i for i in items if i["depth"]][:220]
     rest = [i for i in items if not i["depth"]][:1000]

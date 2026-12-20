@@ -54,6 +54,29 @@ def fixtures():
 <item><title>Uralte Meldung</title><link>{B}/alt.html</link><pubDate>{rfc(500)}</pubDate></item></channel></rss>''')
     write("rss2b.xml", f'''<?xml version="1.0"?><rss version="2.0"><channel>
 <item><title>Haushalt 2027: Bundestag beschließt Etat nach langer Debatte</title><link>{B}/politik/etat.html</link><description>Der Bundestag hat den Haushalt beschlossen.</description><pubDate>{rfc(1)}</pubDate><enclosure url="{B}/img/b.jpg" type="image/jpeg" length="1"/></item></channel></rss>''')
+    write("youtube.xml", """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <title>Testkanal</title>
+ <entry><id>yt:video:AAAAAAAAAAA</id><yt:videoId>AAAAAAAAAAA</yt:videoId><yt:channelId>UCxxxxxxxxxxxxxxxxxxxxxx</yt:channelId>
+  <title>Wie funktioniert der Haushalt?</title><link rel="alternate" href="https://www.youtube.com/watch?v=AAAAAAAAAAA"/>
+  <published>%s</published><updated>%s</updated>
+  <media:group><media:title>Wie funktioniert der Haushalt?</media:title>
+   <media:content url="https://www.youtube.com/v/AAAAAAAAAAA?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/AAAAAAAAAAA/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Der Bundestag beschließt den Haushalt. Hier die wichtigsten Punkte kurz erklärt.
+Mehr Infos: https://example.org/haushalt
+Abonniere unseren Kanal!
+#haushalt #bundestag</media:description></media:group></entry>
+ <entry><id>yt:video:BBBBBBBBBBB</id><yt:videoId>BBBBBBBBBBB</yt:videoId>
+  <title>Kurz erklärt: Zinsen #shorts</title><link rel="alternate" href="https://www.youtube.com/shorts/BBBBBBBBBBB"/>
+  <published>%s</published>
+  <media:group><media:thumbnail url="https://i2.ytimg.com/vi/BBBBBBBBBBB/hqdefault.jpg" width="480" height="360"/>
+   <media:description>Zinsen einfach erklärt www.example.org #shorts</media:description></media:group></entry>
+ <entry><id>yt:video:CCCCCCCCCCC</id><yt:videoId>CCCCCCCCCCC</yt:videoId>
+  <title>Altes Video</title><link rel="alternate" href="https://www.youtube.com/watch?v=CCCCCCCCCCC"/>
+  <published>%s</published>
+  <media:group><media:description>Zu alt.</media:description></media:group></entry>
+</feed>""" % (iso(3), iso(3), iso(30), iso(400)))
     write("atom.xml", f'''<?xml version="1.0" encoding="utf-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title>h</title>
 <entry><title type="html">Linux 7.3: Was ist neu?</title><link rel="alternate" href="{B}/news/linux.html"/><summary type="html">&lt;p&gt;Der neue Kernel bringt &lt;b&gt;viele&lt;/b&gt; Neuerungen.&lt;/p&gt;</summary><updated>{iso(4)}</updated></entry></feed>''')
     write("rdf.xml", f'''<?xml version="1.0"?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>x</title></channel>
@@ -254,6 +277,25 @@ class FetchTests(unittest.TestCase):
             self.assertEqual(fetch.gn_batch([("A", "1", "s"), ("B", "2", "t")]), ["https://a.de/1", "https://b.de/2"])
         finally:
             fetch.urllib.request.urlopen = old
+
+    def test_youtube_videos(self):
+        rows = self.rows("youtube.xml")
+        self.assertEqual([r["vid"] for r in rows], ["AAAAAAAAAAA", "BBBBBBBBBBB", "CCCCCCCCCCC"])
+        src = {"id": "yt-t", "name": "Testkanal", "topic": "politik", "fixed_topic": True, "kind": "video", "per_feed": 6}
+        items = fetch.build_items(src, rows, "video", 120)
+        self.assertEqual(len(items), 2)                                    # das Video von vor 400 Stunden fällt raus
+        a, b = items
+        self.assertEqual((a["kind"], a["vid"], a["short"]), ("video", "AAAAAAAAAAA", False))
+        self.assertEqual((b["vid"], b["short"]), ("BBBBBBBBBBB", True))
+        self.assertEqual(a["img"], "https://i.ytimg.com/vi/AAAAAAAAAAA/hqdefault.jpg")
+        self.assertEqual(b["img"], "https://i.ytimg.com/vi/BBBBBBBBBBB/hqdefault.jpg")
+        self.assertIn("wichtigsten Punkte", a["summary"])
+        for bad in ("http", "#", "Abonnier", "Mehr Infos", "www."):
+            self.assertNotIn(bad, a["summary"] + " " + b["summary"])
+        self.assertEqual(b["summary"], "Zinsen einfach erklärt")
+        self.assertEqual(a["topic"], "politik")
+        self.assertTrue(a["enriched"] and not a["depth"])
+        self.assertLessEqual(len(fetch.video_teaser("x " * 300)), 202)       # höchstens 200 Zeichen plus Auslassung
 
     def test_katalog_gueltig(self):
         conf = json.load(open(os.path.join(ROOT, "sources.json"), encoding="utf-8"))

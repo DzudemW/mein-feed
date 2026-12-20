@@ -9,7 +9,7 @@ Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com
 | Pfad | Zweck |
 | --- | --- |
 | `fetch.py` | Baut `docs/feed.json`: Feeds, Google-/Bing-News für Lokalsport, hessenschau-Tabellen, Wikipedia. Nur Python-Standardbibliothek. Einstieg `main()` (ca. Zeile 1120) |
-| `sources.json` | Quellenkatalog: `categories`, `sources` (68, `on` = standardmäßig aktiv), `aliases`, `google_news`, `leagues`, `max_age_hours`, `wikipedia` |
+| `sources.json` | Quellenkatalog: `categories`, `sources` (80, `on` = standardmäßig aktiv), `aliases`, `google_news`, `leagues`, `max_age_hours`, `wikipedia` |
 | `docs/` | Die App (statisch, ohne Build-Schritt): `index.html`, `app.js` (Logik, Lernen, localStorage-Schlüssel `meinfeed-v2`), `app.css`, `sw.js`, `manifest.json` |
 | `android-app/` | Capacitor-7-Hülle; lädt die Oberfläche live von GitHub Pages |
 | `tools/` | `quellen_pruefen.py` + `kandidaten.json` (neue Quellen testen), `quellen_liste.py` (erzeugt `QUELLEN.md`), `ligen_suchen.py` (hessenschau-Ligaseiten schonend suchen), `test_fetch.py` (Abruf mit Testserver), `test_app.py` (App headless in Chrome) |

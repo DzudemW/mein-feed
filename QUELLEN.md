@@ -102,3 +102,14 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 - [ ] **Quanta Magazine** — Mathematik, Physik und Biologie verständlich erklärt (Wissenschaftsjournalismus, US, frei, Englisch)
 - [ ] **Our World in Data** — Daten zu globalen Entwicklungen, Universität Oxford (Daten & Forschung, UK, frei, Englisch)
 - [ ] **The Conversation** — Forschende schreiben über ihr Fachgebiet (Wissenschaft, INT, frei, Englisch)
+
+## Videos (6 von 8 an)
+
+- [x] **tagesschau** — Nachrichten der ARD als Video, auch Kurzclips (Video, DE, frei)
+- [x] **ZDFheute Nachrichten** — Nachrichtenvideos des ZDF (Video, DE, frei)
+- [x] **Sportschau** — Sportvideos der ARD (Video, DE, frei)
+- [x] **Quarks** — Wissenschaft erklärt vom WDR (Video, DE, frei)
+- [x] **MrWissen2go** — Politik und Zeitgeschehen erklärt (funk, ARD/ZDF) (Video, DE, frei)
+- [x] **hessenschau** — Nachrichten aus Hessen als Video (hr) (Video, DE, frei)
+- [ ] **Terra X History** — Geschichte und Wissen vom ZDF (Video, DE, frei)
+- [ ] **Finanztip** — Verbrauchertipps zu Geld und Versicherungen (Video, DE, frei)

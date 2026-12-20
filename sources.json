@@ -3,7 +3,8 @@
  "max_age_hours": {
   "news": 72,
   "local": 336,
-  "deep": 504
+  "deep": 504,
+  "video": 120
  },
  "categories": [
   {
@@ -41,6 +42,10 @@
   {
    "id": "international",
    "name": "International (Englisch)"
+  },
+  {
+   "id": "videos",
+   "name": "Videos"
   }
  ],
  "sources": [
@@ -1311,6 +1316,142 @@
     "theconversation.com"
    ],
    "per_feed": 15
+  },
+  {
+   "id": "yt-tagesschau",
+   "name": "tagesschau",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Nachrichten der ARD als Video, auch Kurzclips",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UC5NOEUbkLheQcaaRldYW5GA"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-zdfheute",
+   "name": "ZDFheute Nachrichten",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Nachrichtenvideos des ZDF",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCeqKIgPQfNInOswGRWt48kQ"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-sportschau",
+   "name": "Sportschau",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "sport",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Sportvideos der ARD",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCRFsyeKu07-LnHDG44O6uCA"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-quarks",
+   "name": "Quarks",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wissen",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Wissenschaft erklärt vom WDR",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UC1Y7onDsPyfP-lu--SXF-ew"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-mrwissen2go",
+   "name": "MrWissen2go",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "politik",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Politik und Zeitgeschehen erklärt (funk, ARD/ZDF)",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCZHpIFMfoJJ_1QxNGLJTzyA"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-hessenschau",
+   "name": "hessenschau",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "region",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Nachrichten aus Hessen als Video (hr)",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCPhsnKyNcH3huafz_wNG_5A"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-terrax",
+   "name": "Terra X History",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wissen",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Geschichte und Wissen vom ZDF",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UCA3mpqm67CpJ13YfA8qAnow"
+   ],
+   "per_feed": 6
+  },
+  {
+   "id": "yt-finanztip",
+   "name": "Finanztip",
+   "cat": "videos",
+   "type": "Video",
+   "country": "DE",
+   "pay": "frei",
+   "on": false,
+   "topic": "wirtschaft",
+   "fixed_topic": true,
+   "kind": "video",
+   "about": "Verbrauchertipps zu Geld und Versicherungen",
+   "feeds": [
+    "https://www.youtube.com/feeds/videos.xml?channel_id=UC-muQylmRx61Mt6U1oDSEVA"
+   ],
+   "per_feed": 6
   }
  ],
  "aliases": {
