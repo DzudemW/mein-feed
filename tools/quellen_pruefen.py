@@ -71,7 +71,8 @@ if "--youtube" in sys.argv:  # YouTube-Kanäle prüfen: Handle → Kanal-ID → 
         try:
             req = urllib.request.Request("https://www.youtube.com/%s" % h, headers={"User-Agent": fetch.UA_BROWSER, "Accept-Language": "de-DE,de;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
             page = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
-            ids = re.findall(r'"channelId":"(UC[\w-]{22})"', page) or re.findall(r'channel_id=(UC[\w-]{22})', page)
+            ids = (re.findall(r'<link rel="canonical" href="https://www\.youtube\.com/channel/(UC[\w-]{22})"', page) or re.findall(r'"externalId":"(UC[\w-]{22})"', page)
+                   or re.findall(r'"channelId":"(UC[\w-]{22})"', page) or re.findall(r'channel_id=(UC[\w-]{22})', page))
             if not ids:
                 print("%-18s NEIN keine Kanal-ID gefunden (%d Bytes)" % (h, len(page)))
                 continue
