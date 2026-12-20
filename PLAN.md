@@ -210,7 +210,7 @@ erscheinen sie oben als „Neu zu deinen verfolgten Themen“.
 
 ## Fortschritt
 
-- [ ] Paket A – Farbdesigns
+- [x] Paket A – Farbdesigns
 - [ ] Paket B – Kurzvideos statt „Klüger in 2 Minuten“
 - [ ] Paket C – Anleitung „Feed stündlich frisch“
 - [ ] Paket D – Geschichte verfolgen

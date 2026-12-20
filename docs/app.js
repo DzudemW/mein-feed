@@ -31,7 +31,7 @@ const haptic = (s = 'LIGHT') => { if (NATIVE) nat('Haptics', 'impact', { style: 
 
 /* ═════════════ Zustand (bleibt auf diesem Gerät) ═════════════ */
 const fresh = () => ({ v: 3, onboarded: false, t: {}, s: {}, k: {}, src: {}, rated: {}, saved: [], read: {}, seen: {}, follow: [], teams: [], gloss: [], days: {},
-  lastVisit: 0, lastDecay: '', league: '', pending: null, ui: { theme: 'auto', img: true, fs: 1, pause: 20, notify: false, notifyAt: '07:00' } });
+  lastVisit: 0, lastDecay: '', league: '', pending: null, ui: { theme: 'auto', accent: 'indigo', bg: 'std', img: true, fs: 1, pause: 20, notify: false, notifyAt: '07:00' } });
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
@@ -475,6 +475,11 @@ function vProfile() {
     sec('Darstellung'),
     h('div', { class: 'group' },
       h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Farbmodus'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => h('button', { class: S.ui.theme === k ? 'on' : '', onclick: () => { S.ui.theme = k; applyTheme(); save(); render(); } }, l))))),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Akzentfarbe'),
+        h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Akzentfarbe' }, ACCENTS.map(([k, l, c1, c2]) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': (S.ui.accent || 'indigo') === k ? 'true' : 'false', 'aria-label': l, title: l,
+          style: 'background:' + (document.documentElement.hasAttribute('data-dark') ? c2 : c1), onclick: () => { S.ui.accent = k; save(); applyTheme(); render(); haptic(); } }))))),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Hintergrund'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['std', 'Standard'], ['papier', 'Papier'], ['schwarz', 'Schwarz']].map(([k, l]) => h('button', { class: (S.ui.bg || 'std') === k ? 'on' : '', onclick: () => { S.ui.bg = k; save(); applyTheme(); render(); haptic(); } }, l))),
+        h('div', { class: 'note', style: 'margin-top:6px' }, 'Papier wirkt im hellen, Schwarz im dunklen Modus'))),
       h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('type')), h('div', { class: 'tx' }, h('b', {}, 'Schriftgröße'), h('div', { class: 'seg', style: 'margin-top:8px' }, [[.93, 'Klein'], [1, 'Normal'], [1.1, 'Groß']].map(([k, l]) => h('button', { class: S.ui.fs === k ? 'on' : '', onclick: () => { S.ui.fs = k; applyTheme(); save(); render(); } }, l))))),
       li('img', 'Bilder laden', 'Aus spart Datenvolumen', sw(S.ui.img, 'Bilder laden', v => { S.ui.img = v; save(); render(); }))),
     sec('Daten und App'),
@@ -659,10 +664,17 @@ async function checkUpdate(manual) {
     render();
   } catch (e) { if (manual) toast('Update-Prüfung gerade nicht möglich'); }
 }
+const ACCENTS = [['indigo', 'Indigo', '#ecebff', '#22234a'], ['ozean', 'Ozean', '#e0f2fe', '#0f2a3d'], ['smaragd', 'Smaragd', '#dcfce7', '#0f2e24'],
+  ['bordeaux', 'Bordeaux', '#ffe4e6', '#3a1520'], ['bernstein', 'Bernstein', '#fef3c7', '#33240f'], ['graphit', 'Graphit', '#e5e7eb', '#262a34']];
 function applyTheme() {
   const dark = S.ui.theme === 'dark' || (S.ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.toggleAttribute('data-dark', dark); document.documentElement.style.setProperty('--fs', S.ui.fs || 1);
-  if (NATIVE) { nat('StatusBar', 'setStyle', { style: dark ? 'DARK' : 'LIGHT' }); nat('StatusBar', 'setBackgroundColor', { color: dark ? '#0a0b0f' : '#f3f4f7' }); }
+  const root = document.documentElement;
+  root.toggleAttribute('data-dark', dark); root.style.setProperty('--fs', S.ui.fs || 1);
+  if (S.ui.accent && S.ui.accent !== 'indigo') root.setAttribute('data-accent', S.ui.accent); else root.removeAttribute('data-accent');
+  if (S.ui.bg && S.ui.bg !== 'std') root.setAttribute('data-bg', S.ui.bg); else root.removeAttribute('data-bg');
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || (dark ? '#0a0b0f' : '#f3f4f7');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg));
+  if (NATIVE) { nat('StatusBar', 'setStyle', { style: dark ? 'DARK' : 'LIGHT' }); nat('StatusBar', 'setBackgroundColor', { color: bg }); }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (S.ui.theme === 'auto') applyTheme(); });
 

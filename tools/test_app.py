@@ -87,6 +87,21 @@ setTimeout(()=>{const F=[];try{
 }catch(e){F.push('Treiber: '+e.message);}
 document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Lernen: '+info;},1200);
 </script>"""
+FARBEN = """<script>
+setTimeout(()=>{const F=[];try{
+  const r=document.documentElement, v=n=>getComputedStyle(r).getPropertyValue(n).trim();
+  if(v('--brand')!=='#5cbcf2')F.push('Akzent dunkel/ozean: '+v('--brand'));
+  if(v('--bg')!=='#000')F.push('Hintergrund schwarz: '+v('--bg'));
+  if(document.querySelector('meta[name="theme-color"]').content!=='#000')F.push('theme-color: '+document.querySelector('meta[name="theme-color"]').content);
+  __mf.go('profile');
+  if(document.querySelectorAll('.swatch[role="radio"]').length!==6)F.push('Farbknöpfe fehlen');
+  const sw=[...document.querySelectorAll('.swatch')].find(b=>b.getAttribute('aria-label')==='Bernstein');sw.click();
+  if(r.getAttribute('data-accent')!=='bernstein'||v('--brand')!=='#f5b14c')F.push('Klick Bernstein: '+v('--brand'));
+  [...document.querySelectorAll('.swatch')].find(b=>b.getAttribute('aria-label')==='Indigo').click();
+  if(r.hasAttribute('data-accent')||v('--brand')!=='#9096ff')F.push('Zurück zu Indigo: '+v('--brand'));
+}catch(e){F.push('Treiber: '+e.message);}
+document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Farben';},1200);
+</script>"""
 SEED = "<script>let __s=42;Math.random=()=>(__s=(__s*1103515245+12345)%2147483648)/2147483648;</script>"
 
 STEPS = """<script>
@@ -117,6 +132,7 @@ def main():
     page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
     cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}},
              "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"},
+             "farben": {"v": 3, "onboarded": True, "_farben": True, "ui": {"theme": "dark", "accent": "ozean", "bg": "schwarz", "img": True, "fs": 1, "pause": 20}},
              "lernen": {"v": 3, "onboarded": True, "_learn": True}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -128,6 +144,8 @@ def main():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
         if state.get("_learn"):  # Zufall fest, damit das Thompson-Sampling wiederholbar ist
             html = html.replace("</title>", "</title>" + SEED, 1).replace("</body>", LEARN + "</body>")
+        elif state.get("_farben"):  # Akzentfarbe und Hintergrund gesetzt, ohne Aufblitzen und nach applyTheme
+            html = html.replace("</body>", FARBEN + "</body>")
         elif state.get("_query"):  # Start über einen Kurzbefehl des Startbildschirms
             html = html.replace("</body>", "<script>setTimeout(()=>{const v=__mf.VIEW;document.title=__err.length?'FEHLER '+__err.join(' | '):(v==='region'&&history.state.view==='region'?'OK Kurzbefehl öffnet '+v:'FEHLER Ansicht '+v);},1500)</script></body>")
         else:

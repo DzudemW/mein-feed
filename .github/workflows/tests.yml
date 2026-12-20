@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Abruf-Skript
         run: python3 tools/test_fetch.py
+      - name: Farbkontraste
+        run: python3 tools/test_farben.py
       - name: JavaScript-Syntax
         run: node --check docs/app.js && node --check docs/sw.js
       - name: Web-App in Chrome

@@ -21,6 +21,8 @@
 // Farbmodus vor dem ersten Zeichnen setzen, damit nichts aufblitzt
 try{const u=(JSON.parse(localStorage.getItem('meinfeed-v3')||'{}').ui)||{};const t=u.theme||'auto';
 if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-dark','');
+if(u.accent&&u.accent!=='indigo')document.documentElement.setAttribute('data-accent',u.accent);
+if(u.bg&&u.bg!=='std')document.documentElement.setAttribute('data-bg',u.bg);
 if(u.fs)document.documentElement.style.setProperty('--fs',u.fs);}catch(e){}
 </script>
 </head>
