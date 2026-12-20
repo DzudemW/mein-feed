@@ -195,9 +195,9 @@ workflow_dispatch“ und „cron-job.org POST header body“), damit die Klickpf
 **Ziel:** Bei einer Geschichte „Verfolgen“ antippen; kommen in späteren Feeds neue Berichte zu derselben Geschichte,
 erscheinen sie oben als „Neu zu deinen verfolgten Themen“.
 
-- In `coverageSheet` und im Karten-Menü Knopf „Verfolgen“ / „Nicht mehr verfolgen“. Speichern in `S.follow`
-  (gibt es schon für Themen? vorher `grep -n "S.follow" docs/app.js` – vorhandene Struktur nutzen, sonst neues Feld
-  `S.track = [{id, title, toks: [Top-8-Wortstämme], at, seen: [Meldungs-IDs]}]`, höchstens 20, nach 14 Tagen weg).
+- In `coverageSheet` und im Karten-Menü Knopf „Verfolgen“ / „Nicht mehr verfolgen“. Neues Feld
+  `S.track = [{id, title, toks: [Top-8-Wortstämme], at, seen: [Meldungs-IDs]}]` (höchstens 20, nach 14 Tagen weg;
+  in `fresh()` ergänzen). Nicht `S.follow` benutzen – das sind Stichwörter („Ich folge“).
 - Zuordnung neuer Meldungen: Überschrift-Wortstämme (gleiche Tokenisierung wie in der App vorhanden, `toks()`),
   Treffer wenn ≥ 3 gemeinsame Stämme oder Jaccard ≥ 0,3; Meldungen, die schon in `seen` stehen, nicht nochmal.
 - Startseite: direkt nach dem Briefing Abschnitt mit höchstens 3 neuen Meldungen; Antippen markiert sie als gesehen.
