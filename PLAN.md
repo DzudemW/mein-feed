@@ -80,87 +80,90 @@ setzen, damit beim Start nichts aufblitzt.
 
 ---
 
-## Paket B – „Kontext zu deinen Schlagzeilen“ statt „Klüger in 2 Minuten“
+## Paket B – Kurzvideos statt „Klüger in 2 Minuten“
 
-**Problem (Dominik 20.12.):** „Klüger in 2 Minuten“ zeigt zufällige Wikipedia-Artikel (Artikel des Tages, Schon
-gewusst, Heute vor …) ohne Bezug zu dem, was er liest → wird nicht genutzt.
+**Entscheidung (Dominik 20.12.):** „Klüger in 2 Minuten“ (zufällige Wikipedia-Artikel) fliegt von der Startseite.
+Stattdessen **eine wischbare Reihe mit kurzen Videos** aus offiziellen, seriösen YouTube-Kanälen, passend zu seinen
+Themen. Zusätzlich ein Abschnitt „Videos“ ganz oben im Wissen-Tab. Kein Quiz, nichts zum Lernen-Müssen.
 
-**Idee:** Wissen, das zu den heutigen Nachrichten passt. Für die wichtigsten Geschichten erkennt `fetch.py` den
-zentralen Begriff (z. B. „Mercosur“, „Bürgergeld“, „Schuldenbremse“, eine Person) und holt dazu die
-Wikipedia-Kurzfassung. Die App zeigt sie als „Worum geht's?“ direkt an der Meldung und als eigene Reihe.
-Das macht klüger, weil es genau die Lücke schließt, die beim Lesen der Schlagzeile entsteht.
+### B1 – Kanäle finden und prüfen
 
-### B1 – Begriffe finden und nachschlagen (`fetch.py`)
+Kandidaten (alle offiziell, öffentlich-rechtlich oder etabliert; je Kanal ein festes Thema):
 
-Neue Funktionen (neben `knowledge()`, Zeile ~991), Aufruf in `main()` nach dem Bündeln (`cluster(...)`),
-Ergebnis als `out["context"]`:
+| id | Kanal | Thema | Handle |
+| --- | --- | --- | --- |
+| `yt-tagesschau` | tagesschau | nachrichten (politik) | `@tagesschau` |
+| `yt-zdfheute` | ZDFheute Nachrichten | nachrichten (politik) | `@ZDFheute` |
+| `yt-sportschau` | Sportschau | sport | `@sportschau` |
+| `yt-quarks` | Quarks | wissen | `@QuarksDE` |
+| `yt-terrax` | Terra X Natur & Geschichte | wissen | `@TerraX` |
+| `yt-mrwissen2go` | MrWissen2go (funk/ZDF) | politik (Erklärvideos) | `@MrWissen2go` |
+| `yt-hessenschau` | hessenschau | region | `@hessenschau` |
+| `yt-finanztip` | Finanztip | wirtschaft | `@Finanztip` |
 
-1. `context_terms(cluster_items, df, n_items)` – **rein, ohne Netz, testbar:**
-   - Kandidaten aus Überschriften + Teasern der Bündel-Meldungen: Folgen von 1–3 großgeschriebenen Wörtern
-     (`[A-ZÄÖÜ][\wäöüß\-]+`), ohne Satzanfang-Wort der Überschrift, wenn es ein normales Wort ist; Stoppwörter
-     (Artikel, Pronomen, Wochentage, Monate, „Bundesliga“, „Polizei“, „Regierung“, „Menschen“, „Jahr“ …) raus.
-   - Zählen, in wie vielen **verschiedenen Meldungen** des Bündels der Kandidat vorkommt; nur Kandidaten mit ≥ 2
-     Meldungen (bei Bündeln mit 1 Meldung: Titel + Teaser derselben Meldung, ≥ 2 Vorkommen).
-   - „Zu allgemein“: steht der Kandidat in > 3 % aller Meldungs-Überschriften des ganzen Feeds (`df`, `n_items`),
-     raus (fängt „Deutschland“, „USA“, „Ukraine“, „Trump“ ab, die jeder kennt).
-   - Rückgabe: bis zu 2 Kandidaten, längere Mehrwortbegriffe vor Einzelwörtern bei gleicher Zahl.
-2. `context_cards(clusters, prev)` – mit Netz:
-   - Bündel auswählen: Meldungen `kind == "news"`, Sprache Deutsch, nach Zahl verschiedener Quellen absteigend,
-     dann neueste; die besten **14** Bündel.
-   - Je Kandidat: zuerst Cache aus dem vorigen Feed (`prev["context"]`, Schlüssel = Begriff, jünger als 7 Tage →
-     übernehmen ohne Abruf). Sonst `wiki_json("https://de.wikipedia.org/api/rest_v1/page/summary/" + quote(Begriff))`
-     (folgt Weiterleitungen). Höchstens **15 neue Abrufe** je Lauf, Fehler = Kandidat überspringen.
-   - Verwerfen: `type == "disambiguation"`, `extract` < 120 Zeichen, Titel ist eine Jahreszahl, Liste
-     („Liste der …“) oder ein Land/eine Stadt aus der Allgemein-Liste.
-   - Karte: `{"term", "title", "text": erste 2–3 Sätze aus extract (≤ 420 Zeichen, an Satzgrenze kürzen),
-     "img": thumbnail.source oder "", "url": content_urls.mobile.page, "desc": description (z. B. „Handelsabkommen“),
-     "cluster": Bündel-ID, "story": ID der Leitmeldung, "topic", "at": Abrufzeit}`.
-   - Je Bündel höchstens 1 Karte, insgesamt höchstens 12. Log-Zeile: `Kontext: 9 Karten (4 neu abgerufen, 5 aus dem Cache)`.
-   - Nur Kurzfassungen über die offizielle API, mit `UA_WIKI` (Wikipedia-Regeln: erkennbarer User-Agent, wenige Abrufe).
-3. Auf den Meldungen des Bündels zusätzlich `it["ctx"] = term` setzen (für den Hinweis an der Karte).
-4. `knowledge()` bleibt unverändert (für den Wissen-Tab).
+Vorgehen: Die Topic-Schlüssel genau so nehmen, wie sie in `docs/app.js` (`TOPICS`) heißen – vorher
+`grep -n "const TOPICS" -A12 docs/app.js`. Kanal-IDs nicht raten: in `tools/quellen_pruefen.py` einen Modus
+`--youtube @handle …` ergänzen, der `https://www.youtube.com/@handle` lädt, `"channelId":"(UC[\w-]{22})"` sucht und
+danach `https://www.youtube.com/feeds/videos.xml?channel_id=<ID>` testet (Anzahl Einträge, Datum des neuesten,
+Anteil `/shorts/`-Links). Über den Workflow „Quellen prüfen“ laufen lassen (Eingabe `adresse` um ein Feld
+`youtube` ergänzen oder die Handles in `kandidaten.json` als `"youtube": [...]`). Nur Kanäle aufnehmen, deren Feed
+funktioniert und die in den letzten 14 Tagen etwas veröffentlicht haben.
 
-Konstante `WIKI_SUMMARY = "https://de.wikipedia.org/api/rest_v1/page/summary/"` anlegen, damit der Test sie auf
-den lokalen Testserver umbiegen kann.
+### B2 – Abruf (`fetch.py`)
 
-### B2 – App (`docs/app.js`)
+- In `sources.json` neue Kategorie `{"id": "videos", "name": "Videos"}` und je Kanal eine Quelle
+  `{"id", "name", "cat": "videos", "type": "Video", "country": "DE", "pay": "frei", "on": true|false, "topic",
+  "fixed_topic": true, "kind": "video", "about", "feeds": ["https://www.youtube.com/feeds/videos.xml?channel_id=UC…"],
+  "per_feed": 6}`. Standardmäßig an: tagesschau, ZDFheute, Sportschau, Quarks, MrWissen2go, hessenschau;
+  aus: Terra X, Finanztip. `max_age_hours` für `video`: 120 (Schlüssel ergänzen, im Code wie `local` behandeln).
+- Der YouTube-Feed ist Atom mit `yt:videoId`, `media:group/media:thumbnail`, `media:description`.
+  Prüfen, ob `parse_feed` Atom + `media:thumbnail` + `media:description` schon liest (Test schreiben!). Zusätzlich
+  je Eintrag: `vid` = `yt:videoId`, `short` = `"/shorts/" in link`. Vorschaubild immer
+  `https://i.ytimg.com/vi/<vid>/hqdefault.jpg` (bei Shorts `…/oardefault.jpg` versuchen? Nein – einfach `hqdefault`).
+  Teaser = erste 200 Zeichen der Beschreibung, ohne Links, Hashtags und Zeilen wie „Abonnieren“, „Mehr Infos“.
+- Für Videos **keine og:image-Anreicherung** und **nicht bündeln** (`cluster` = eigene ID).
+- Log-Zeile: `Videos: 34 (12 Shorts) aus 6 Kanälen`.
+- Nichts herunterladen oder speichern: nur Titel, Teaser, Vorschaubild-Link und Video-ID (Nutzungsbedingungen).
 
-1. **Startseite (`vForYou`, Zeile ~375):** Abschnitt „Klüger in 2 Minuten“ ersetzen durch
-   `sec('Worum geht\'s?', 'Kontext zu deinen Schlagzeilen', Knopf 'Alles' → go('learn'))` mit einer `rail`:
-   erst die fällige Wiederholung (`reviewCard(due)`, bleibt), dann Kontextkarten in der Reihenfolge der
-   persönlichen Rangliste (`rank().byScore`: Karten, deren `cluster` weiter oben steht, zuerst), höchstens 6.
-   Gibt es keine Kontextkarten: nur `reviewCard` bzw. Abschnitt weglassen. **Keine** Zufalls-Wikipedia-Karten
-   mehr auf der Startseite.
-2. **Neue Funktion `ctxCard(c)`:** Kopfzeile „Worum geht's?“ + Begriff fett + `desc` klein, 3 Zeilen Text
-   (line-clamp), unten klein „zu: <Überschrift der Leitmeldung>“. Antippen → `ctxSheet(c)`.
-3. **`ctxSheet(c)`** (Muster `sheet(...)` wie `coverageSheet`): Titel = Begriff, Text, Bild (wenn vorhanden, klein),
-   Knöpfe „Bei Wikipedia weiterlesen“ (`openUrl(c.url)`), „Merken“ (`addGloss({title, text, url})` → kommt in den
-   Wissensspeicher mit Wiederholung), „Zur Meldung“ (öffnet die Leitmeldung wie ein Klick auf die Karte).
-   `stat('look')` zählen; als schwaches Lernsignal `feedback(leitmeldung, 'look')` falls es diese Art schon gibt,
-   sonst weglassen (nicht neu erfinden).
-4. **An der Geschichte (`story`, Zeile ~271):** hat die Leitmeldung `ctx` und gibt es eine Karte dazu, unter dem
-   Teaser einen kleinen Chip `ic('bulb') + 'Worum geht's: ' + term` (Klasse `ctxchip`, nur Varianten `hero` und
-   `list`, nicht `compact`). Antippen → `ctxSheet`. Klick darf nicht die Meldung öffnen (`e.stopPropagation()`).
-5. **Wissen-Tab (`vLearn`, Zeile ~420):** ganz oben nach der Wiederholung neuer Abschnitt
-   `sec('Kontext zu heute')` mit allen Kontextkarten (Rangfolge wie oben) als Liste. Darunter bleibt alles Bisherige.
-6. CSS für `.ctxcard` (Breite wie Wissenskarten in der Rail, Farbe `--know`/`--know-ink` wie bisherige
-   Wissenskarten) und `.ctxchip` (klein, `--know` Hintergrund, abgerundet, 0,8rem).
+### B3 – App (`docs/app.js`)
 
-### B3 – Tests
+1. Beim Vorbereiten (`prepare`) Meldungen mit `kind === 'video'` aus dem normalen Nachrichtenstrom heraushalten
+   (nicht in Briefing, Schlagzeilen, Region), aber durch dieselbe Lern-Rangfolge schicken (Themen + Quelle zählen).
+2. **Startseite (`vForYou`, Zeile ~375):** den Abschnitt „Klüger in 2 Minuten“ ersetzen durch
+   `sec('Kurz erklärt', 'Videos zu deinen Themen', Knopf 'Alle' → go('learn'))` + `rail` mit höchstens 8 Videos:
+   persönliche Rangfolge, höchstens 2 je Kanal, Shorts und Videos der letzten 48 h bevorzugt, Gesehene
+   (`S.read[id]`) nach hinten. Die fällige Wiederholung (`reviewCard(due)`) bleibt als erste Karte, wenn vorhanden.
+3. **`videoCard(it)`:** Vorschaubild 16:9 (Shorts: 9:16, schmaler), Play-Symbol mittig, Kanalname, Titel (2 Zeilen),
+   Alter („vor 3 Std.“ – vorhandene Hilfsfunktion nutzen). Antippen → `videoSheet(it)`.
+4. **`videoSheet(it)`** (Muster `sheet(...)`): eingebetteter Player
+   `<iframe src="https://www.youtube-nocookie.com/embed/<vid>?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin">`
+   (16:9 bzw. 9:16 für Shorts, Breite 100 %), darunter Titel, Teaser, Knöpfe „Bei YouTube öffnen“ (`openUrl`),
+   Daumen hoch/runter (gleiche `feedback`-Funktion wie bei Meldungen), Merken. Beim Schließen das iframe entfernen
+   (sonst läuft der Ton weiter). Öffnen zählt als gelesen (`S.read`) und als Lernsignal wie das Öffnen einer Meldung.
+   Fallback: in der Android-App (NATIVE) Fehler 153/„Video nicht verfügbar“ ist möglich – deshalb der Knopf
+   „Bei YouTube öffnen“ immer sichtbar.
+5. **Wissen-Tab (`vLearn`):** ganz oben `sec('Videos')` mit Filter-Chips je Thema (Alle, Nachrichten, Sport, Wissen,
+   Region …, nur Themen mit Videos) und darunter Videos als Liste (Bild links, Text rechts), 20 Stück.
+   Danach bleibt der bisherige Inhalt (Artikel des Tages, Schon gewusst …) unverändert.
+6. **Quellen-Einstellungen:** Kategorie „Videos“ erscheint automatisch über `sources.json`; prüfen, dass die
+   Schalter funktionieren und `QUELLEN.md` neu erzeugt wird (`python3 tools/quellen_liste.py`).
+7. Datenverbrauch: Player erst beim Antippen laden (nie automatisch im Feed abspielen).
+   Einstellung „Bilder laden“ (`S.ui.img`) gilt auch für Video-Vorschaubilder.
+8. CSS: `.vcard` (Breite 240 px, Shorts 150 px, Radius `--r-md`, Play-Kreis 44 px mit `--brand`), `.vframe`
+   (`aspect-ratio:16/9` bzw. `9/16` mit `max-height:70vh`).
 
-- `tools/test_fetch.py`:
-  - `test_kontext_begriffe`: Bündel aus 3 Meldungen über „Mercosur-Abkommen“/„Mercosur“ + Feed, in dem
-    „Deutschland“ in 10 % der Überschriften steht → Ergebnis enthält „Mercosur“, nicht „Deutschland“.
-  - `test_kontext_karten`: Testserver liefert unter `/summary/Mercosur` ein JSON (type standard, extract 300
-    Zeichen) und unter `/summary/Bank` eine Begriffsklärung; `fetch.WIKI_SUMMARY` auf den Testserver setzen →
-    1 Karte für Mercosur, keine für Bank; zweiter Aufruf mit `prev` = erstes Ergebnis → 0 neue Abrufe (Zähler im
-    Testserver).
-- `tools/test_app.py`: synthetisches `feed.json` bekommt 3 Kontextkarten + `ctx` an passenden Meldungen; die
-  Ansichten-Runde muss fehlerfrei laufen; ein Prüfschritt klickt den ersten `.ctxchip` und erwartet ein offenes Sheet.
+### B4 – Tests
 
-**Fertig, wenn:** im echten Feed-Lauf die Log-Zeile „Kontext: …“ ≥ 5 Karten zeigt, die Begriffe stichprobenartig
-sinnvoll sind (im Log alle Begriffe ausgeben und ansehen; Stoppwortliste nachschärfen, wenn Unsinn dabei ist),
-Tests grün, Screenshot der Startseite zeigt die neue Reihe.
+- `tools/test_fetch.py`: Fixture `youtube.xml` (Atom mit 2 Einträgen, einer davon `/shorts/`, `media:thumbnail`,
+  `media:description` mit Link und Hashtags) → 2 Meldungen, `vid` gesetzt, `short` richtig, Bild =
+  `i.ytimg.com/vi/<vid>/hqdefault.jpg`, Teaser ohne Link/Hashtags, `kind == "video"`.
+- `tools/test_app.py`: synthetisches `feed.json` erzeugt aus den neuen Quellen automatisch Video-Meldungen –
+  dabei `vid` und `short` mitgeben (Builder in `test_app.py` anpassen). Prüfen: Startseite hat `.vcard`,
+  Klick öffnet Sheet mit `iframe`, Schließen entfernt das `iframe`, keine `__err`. Videos tauchen nicht im Briefing auf.
+- Screenshot Startseite + Wissen-Tab ansehen.
+
+**Fertig, wenn:** echter Feed-Lauf zeigt „Videos: …“ mit ≥ 20 Videos, die Reihe erscheint auf der Startseite,
+ein Video spielt im Browser (in der Android-App zumindest „Bei YouTube öffnen“), Tests grün.
 
 ---
 
@@ -208,7 +211,7 @@ erscheinen sie oben als „Neu zu deinen verfolgten Themen“.
 ## Fortschritt
 
 - [ ] Paket A – Farbdesigns
-- [ ] Paket B – Kontext zu deinen Schlagzeilen
+- [ ] Paket B – Kurzvideos statt „Klüger in 2 Minuten“
 - [ ] Paket C – Anleitung „Feed stündlich frisch“
 - [ ] Paket D – Geschichte verfolgen
 
