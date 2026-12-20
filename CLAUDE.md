@@ -60,7 +60,8 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
 ## Gut zu wissen
 
 - GitHub führt den stündlichen Zeitplan oft nur 1–2× am Tag aus (gemessen 09.–13.12.). Für Aktualität hilft
-  nur ein externer Auslöser (`workflow_dispatch`), siehe Empfehlungen im STAND-Dokument der Nachtschicht.
+  nur ein externer Auslöser (`workflow_dispatch`): Einrichtung per cron-job.org in `ANLEITUNG-AKTUALITAET.md`
+  (muss Dominik selbst machen, Token nötig); Empfehlungen im STAND-Dokument der Nachtschicht.
 - Fällt eine Quelle aus, übernimmt `fetch.py` ihre letzten Meldungen aus dem veröffentlichten `feed.json` (`PREV_URL`).
 - Fußball: hessenschau.de-Tabellen für Kreisoberliga Bergstraße und Gruppenliga Darmstadt (`leagues`);
   Kreisliga A nur über Berichte.
