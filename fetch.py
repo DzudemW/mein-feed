@@ -203,6 +203,10 @@ def parse_feed(raw):
                 for g in c:
                     if ln(g.tag) in ("content", "thumbnail"):
                         _media(g, it)
+                    elif ln(g.tag) == "description" and not it["desc"]:  # YouTube: media:group/media:description
+                        it["desc"] = "".join(g.itertext())
+            elif cn == "videoid" and txt:  # YouTube: yt:videoId
+                it["vid"] = txt
             elif cn == "enclosure":
                 _media(c, it)
             elif cn in ("description", "summary", "abstract"):

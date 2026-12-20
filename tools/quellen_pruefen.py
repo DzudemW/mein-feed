@@ -63,6 +63,33 @@ if "--roh" in sys.argv:  # Rohdaten eines Feeds ansehen: erste Einträge als XML
         print(json.dumps({k: (v[:120] if isinstance(v, str) else v) for k, v in r.items()}, ensure_ascii=False))
     sys.exit(0)
 
+if "--youtube" in sys.argv:  # YouTube-Kanäle prüfen: Handle → Kanal-ID → Feed (Einträge, neuestes Datum, Anteil Shorts)
+    import re, urllib.request
+    handles = [h for a in sys.argv[sys.argv.index("--youtube") + 1:] for h in a.split() if h]
+    for h in handles:
+        h = "@" + h.lstrip("@")
+        try:
+            req = urllib.request.Request("https://www.youtube.com/%s" % h, headers={"User-Agent": fetch.UA_BROWSER, "Accept-Language": "de-DE,de;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+            page = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "replace")
+            ids = re.findall(r'"channelId":"(UC[\w-]{22})"', page) or re.findall(r'channel_id=(UC[\w-]{22})', page)
+            if not ids:
+                print("%-18s NEIN keine Kanal-ID gefunden (%d Bytes)" % (h, len(page)))
+                continue
+            cid = max(set(ids), key=ids.count)
+            name = (re.search(r'<title>([^<]*)</title>', page) or [0, ""])[1].replace(" - YouTube", "").strip()
+            data, _, _ = fetch.get("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid, timeout=25)
+            rows = fetch.parse_feed(data)
+            dates = [d for d in (fetch.when(r["date"]) for r in rows) if d]
+            neu = min(((fetch.NOW - d).total_seconds() / 86400 for d in dates), default=None)
+            shorts = sum(1 for r in rows if "/shorts/" in (r["link"] or ""))
+            vid = sum(1 for r in rows if r.get("vid"))
+            print("%-18s %s  %-28s Einträge %2d  neuestes vor %s Tagen  Shorts %d/%d  videoId %d  Bild %d  Text %d | %s" % (
+                h, cid, name[:28], len(rows), "%.1f" % neu if neu is not None else "?", shorts, len(rows), vid,
+                sum(1 for r in rows if r.get("img")), sum(1 for r in rows if fetch.clean(r.get("desc"))), fetch.clean(rows[0]["title"], 60) if rows else ""))
+        except Exception as e:  # noqa: BLE001
+            print("%-18s NEIN %s" % (h, str(e)[:120]))
+    sys.exit(0)
+
 with ThreadPoolExecutor(max_workers=12) as ex:
     res = dict(ex.map(probe, cands))
 print("%-20s %-4s %4s %4s %6s %4s %4s  %s" % ("Quelle", "ok", "n", "24h", "neu_h", "Bild", "Text", "Feed / Fehler"))
