@@ -139,6 +139,27 @@ setTimeout(()=>{const F=[];try{
   document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Videos';},400);
 }catch(e){F.push('Treiber: '+e.message);document.title='FEHLER '+__err.concat(F).join(' | ');}},1200);
 </script>"""
+TRACK = """<script>
+setTimeout(()=>{const F=[];try{
+  const m=__mf,q=s=>document.querySelectorAll(s);
+  const c=m.rank().byScore.find(c=>c.lead.topic==='tech'), lead=c.lead;
+  m.toggleTrack(c);
+  if(m.S.track.length!==1)F.push('Verfolgen speichert nicht');
+  const tr=m.S.track[0]; if(tr.toks.length>8||!tr.seen.includes(lead.id))F.push('Verfolgen-Eintrag falsch');
+  m.go('foryou');
+  if(q('.trk').length)F.push('Abschnitt ohne neue Meldung sichtbar');
+  const toks=[...tr.toks].slice(0,4).join(' ');
+  const it={id:'neu1',sid:lead.sid,source:lead.source,sec:'',domain:'example.org',topic:'tech',league:'',kind:'news',title:'Neu: '+toks+' mit Folgen',summary:'x',url:'https://example.org/neu1',img:'',ts:Date.now()+60000,depth:false,cluster:'neu1'};
+  const d=JSON.parse(JSON.stringify({v:2,updated:Date.now(),items:m.ITEMS.map(i=>({id:i.id,sid:i.sid,source:i.source,sec:i.sec||'',domain:i.domain,topic:i.topic,league:i.league||'',kind:i.kind,title:i.title,summary:i.summary||'',url:i.url,img:'',ts:i.ts,depth:!!i.depth,cluster:i.cluster})).concat([it]),football:[],knowledge:[],leagues:[],categories:[],sources:[]}));
+  m.prepare(d); m.render();
+  var dbg='tn='+m.trackNews().length+' tr='+JSON.stringify(m.S.track[0].toks)+' hit='+m.ITEMS.some(i=>i.id==='neu1');
+  if(!q('.trk').length)F.push('Abschnitt fehlt '+dbg);
+  else if(!/Neu: /.test(q('.trk .hl')[0].textContent))F.push('falsche Meldung im Abschnitt');
+  m.S.read['neu1']=Date.now(); if(m.trackNews().length)F.push('Gelesene Meldung bleibt im Abschnitt');
+  m.toggleTrack(c); if(m.S.track.length)F.push('Nicht mehr verfolgen wirkt nicht');
+}catch(e){F.push('Treiber: '+e.message);}
+document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Verfolgen';},1200);
+</script>"""
 SEED = "<script>let __s=42;Math.random=()=>(__s=(__s*1103515245+12345)%2147483648)/2147483648;</script>"
 
 STEPS = """<script>
@@ -171,6 +192,7 @@ def main():
              "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"},
              "farben": {"v": 3, "onboarded": True, "_farben": True, "ui": {"theme": "dark", "accent": "ozean", "bg": "schwarz", "img": True, "fs": 1, "pause": 20}},
              "videos": {"v": 3, "onboarded": True, "_videos": True, "ui": {"theme": "light", "img": False, "fs": 1, "pause": 0}},
+             "verfolgen": {"v": 3, "onboarded": True, "_track": True},
              "lernen": {"v": 3, "onboarded": True, "_learn": True}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -182,6 +204,8 @@ def main():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
         if state.get("_learn"):  # Zufall fest, damit das Thompson-Sampling wiederholbar ist
             html = html.replace("</title>", "</title>" + SEED, 1).replace("</body>", LEARN + "</body>")
+        elif state.get("_track"):  # Geschichte verfolgen: neue passende Meldung erscheint oben
+            html = html.replace("</body>", TRACK + "</body>")
         elif state.get("_videos"):  # Videoreihe, Player erst nach Tippen, iframe weg nach Schließen
             html = html.replace("</body>", VIDEOS + "</body>")
         elif state.get("_farben"):  # Akzentfarbe und Hintergrund gesetzt, ohne Aufblitzen und nach applyTheme

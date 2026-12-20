@@ -12,7 +12,8 @@ Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com
 | `sources.json` | Quellenkatalog: `categories`, `sources` (80, `on` = standardmäßig aktiv), `aliases`, `google_news`, `leagues`, `max_age_hours`, `wikipedia` |
 | `docs/` | Die App (statisch, ohne Build-Schritt): `index.html`, `app.js` (Logik, Lernen, localStorage-Schlüssel `meinfeed-v2`), `app.css`, `sw.js`, `manifest.json` |
 | `android-app/` | Capacitor-7-Hülle; lädt die Oberfläche live von GitHub Pages |
-| `tools/` | `quellen_pruefen.py` + `kandidaten.json` (neue Quellen testen), `quellen_liste.py` (erzeugt `QUELLEN.md`), `ligen_suchen.py` (hessenschau-Ligaseiten schonend suchen), `test_fetch.py` (Abruf mit Testserver), `test_app.py` (App headless in Chrome) |
+| `tools/` | `quellen_pruefen.py` + `kandidaten.json` (neue Quellen testen), `quellen_liste.py` (erzeugt `QUELLEN.md`), `ligen_suchen.py` (hessenschau-Ligaseiten schonend suchen), `test_fetch.py` (Abruf mit Testserver), `test_app.py` (App headless in Chrome), `test_farben.py` (Kontrast der Farbdesigns); `quellen_pruefen.py --youtube @handle` prüft YouTube-Kanäle (Workflow-Eingabe `youtube`) |
+| `ANLEITUNG-AKTUALITAET.md` | Klick-Anleitung für Dominik: stündlicher Feed-Start per cron-job.org |
 | `QUELLEN.md` | Quellenliste zum Abhaken, aus `sources.json` erzeugt – nicht von Hand pflegen |
 | `.github/workflows/feed.yml` | Feed bauen und auf Pages veröffentlichen (Zeitplan 06–24 Uhr stündlich, bei Push, auf Abruf) |
 | `.github/workflows/android.yml` | APK bauen, signieren, als Release veröffentlichen (bei Änderung in `android-app/`) |
@@ -62,6 +63,10 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
 - GitHub führt den stündlichen Zeitplan oft nur 1–2× am Tag aus (gemessen 09.–13.12.). Für Aktualität hilft
   nur ein externer Auslöser (`workflow_dispatch`): Einrichtung per cron-job.org in `ANLEITUNG-AKTUALITAET.md`
   (muss Dominik selbst machen, Token nötig); Empfehlungen im STAND-Dokument der Nachtschicht.
+- Videos: Kategorie `videos` in `sources.json` (YouTube-Feeds, `kind: video`, `max_age_hours.video`). `fetch.py` liefert je Video `vid`, `short`,
+  Bild `i.ytimg.com/vi/<vid>/hqdefault.jpg`; nicht bündeln, nicht anreichern. Die App (`videoCard`, `videoSheet`) hält sie aus dem
+  Nachrichtenstrom heraus und lädt den Player (youtube-nocookie) erst beim Antippen.
+- App-Zustand (localStorage `meinfeed-v3`): `ui.accent`/`ui.bg` (Farbdesigns, Attribute `data-accent`/`data-bg`), `track` (verfolgte Geschichten, 14 Tage, höchstens 20).
 - Fällt eine Quelle aus, übernimmt `fetch.py` ihre letzten Meldungen aus dem veröffentlichten `feed.json` (`PREV_URL`).
 - Fußball: hessenschau.de-Tabellen für Kreisoberliga Bergstraße und Gruppenliga Darmstadt (`leagues`);
   Kreisliga A nur über Berichte.

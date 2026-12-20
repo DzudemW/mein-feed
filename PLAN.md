@@ -213,7 +213,7 @@ erscheinen sie oben als „Neu zu deinen verfolgten Themen“.
 - [x] Paket A – Farbdesigns
 - [x] Paket B – Kurzvideos statt „Klüger in 2 Minuten“
 - [x] Paket C – Anleitung „Feed stündlich frisch“
-- [ ] Paket D – Geschichte verfolgen
+- [x] Paket D – Geschichte verfolgen
 
 Am Ende: `CLAUDE.md` (Tabelle „Aufbau“ und „Gut zu wissen“) um neue Dateien/Felder ergänzen, diese Datei
 abhaken, Dominik kurz berichten (was neu ist, was er tun muss: nur Paket C).

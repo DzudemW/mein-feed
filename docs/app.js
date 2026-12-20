@@ -30,7 +30,7 @@ async function nat(name, method, arg) { try { const p = plug(name); if (!p) retu
 const haptic = (s = 'LIGHT') => { if (NATIVE) nat('Haptics', 'impact', { style: s }); else if (navigator.vibrate) navigator.vibrate(s === 'LIGHT' ? 8 : 14); };
 
 /* ═════════════ Zustand (bleibt auf diesem Gerät) ═════════════ */
-const fresh = () => ({ v: 3, onboarded: false, t: {}, s: {}, k: {}, src: {}, rated: {}, saved: [], read: {}, seen: {}, follow: [], teams: [], gloss: [], days: {},
+const fresh = () => ({ v: 3, onboarded: false, t: {}, s: {}, k: {}, src: {}, rated: {}, saved: [], read: {}, seen: {}, follow: [], track: [], teams: [], gloss: [], days: {},
   lastVisit: 0, lastDecay: '', league: '', pending: null, ui: { theme: 'auto', accent: 'indigo', bg: 'std', img: true, fs: 1, pause: 20, notify: false, notifyAt: '07:00' } });
 function load() {
   try {
@@ -87,7 +87,25 @@ function decay() {
 function stat(k, topic) { const d = S.days[today()] || (S.days[today()] = { open: 0, deep: 0, look: 0, sec: 0, topics: {} }); d[k] = (d[k] || 0) + 1; if (topic) d.topics[topic] = (d.topics[topic] || 0) + 1; save(); }
 
 /* Lesezeit: Wer nach dem Öffnen schnell zurück ist, fand es eher nicht gut. Wer lange liest, schon. */
-function openedAt(it) { S.pending = { id: it.id, at: Date.now() }; feedback(it, 'click'); if (!S.read[it.id]) { S.read[it.id] = Date.now(); stat('open', it.topic); } saveNow(); }
+function openedAt(it) { trackSeen(it); S.pending = { id: it.id, at: Date.now() }; feedback(it, 'click'); if (!S.read[it.id]) { S.read[it.id] = Date.now(); stat('open', it.topic); } saveNow(); }
+/* Geschichten verfolgen: neue Berichte zu einer verfolgten Geschichte erscheinen oben auf der Startseite */
+const TRACK_DAYS = 14, TRACK_MAX = 20;
+const trackOf = c => S.track.find(t => t.id === c.id || (c.items || []).some(i => t.seen.includes(i.id)));
+function trackMatch(t, it) { const a = it._tok || toks(it.title); let n = 0; for (const w of t.toks) if (a.has(w)) n++; return n >= 3 || (n > 0 && n / (t.toks.length + a.size - n) >= .3); }
+function pruneTrack() { const lim = Date.now() - TRACK_DAYS * 864e5; S.track = (S.track || []).filter(t => t.at > lim).slice(0, TRACK_MAX); }
+function toggleTrack(c) {
+  const t = trackOf(c); haptic();
+  if (t) { S.track = S.track.filter(x => x !== t); toast('Du verfolgst diese Geschichte nicht mehr'); }
+  else { const lead = c.lead || c.items[0], w = [...(lead._tok || toks(lead.title))].sort((a, b) => b.length - a.length).slice(0, 8);
+    S.track.unshift({ id: c.id, title: lead.title, toks: w, at: Date.now(), seen: (c.items || [lead]).map(i => i.id) }); S.track = S.track.slice(0, TRACK_MAX); toast('Du verfolgst diese Geschichte', 'Rückgängig', () => toggleTrack(c)); }
+  save(); render();
+}
+function trackNews(n = 3) {
+  const out = [], used = new Set();
+  for (const t of S.track || []) for (const it of ITEMS) { if (used.has(it.id) || t.seen.includes(it.id) || it.ts <= t.at || S.read[it.id] || S.rated[it.id] === 'down') continue; if (trackMatch(t, it)) { used.add(it.id); out.push({ t, it }); } }
+  return out.sort((a, b) => b.it.ts - a.it.ts).slice(0, n);
+}
+function trackSeen(it) { for (const t of S.track || []) if (!t.seen.includes(it.id) && trackMatch(t, it)) t.seen.push(it.id); }
 function returned() {
   const p = S.pending; if (!p) return; S.pending = null;
   const it = BYID.get(p.id) || null, sec = (Date.now() - p.at) / 1000;
@@ -135,7 +153,7 @@ function prepare(data) {
   if (S.hiddenNames && S.hiddenNames.length) { for (const s of data.sources || []) if (S.hiddenNames.includes(s.name)) S.src[s.id] = false; delete S.hiddenNames; save(); }
   ALL = (data.items || []).filter(i => i && i.id && i.title && i.url);
   for (const it of ALL) { it._tok = toks(it.title); it._text = (' ' + it.title + ' ' + (it.summary || '')).toLowerCase(); it.ts = it.ts || Date.now(); if (!it.sid) it.sid = it.source; }
-  BYID = new Map(ALL.map(i => [i.id, i])); filterItems();
+  BYID = new Map(ALL.map(i => [i.id, i])); pruneTrack(); filterItems();
   const lg = (D.leagues || []).map(l => l.id); if (!lg.includes(LEAGUE)) LEAGUE = lg.includes(S.league) ? S.league : (lg[0] || '');
 }
 function filterItems() { ITEMS = ALL.filter(i => i.kind !== 'video' && srcOn(i.sid)); VIDS = ALL.filter(i => i.kind === 'video' && i.vid && srcOn(i.sid)); RANK = null; SAM = { t: {}, s: {} }; MORE = 0; JUSTDOWN.clear();
@@ -406,6 +424,7 @@ function vForYou() {
   out.push(h('div', { class: 'brief' }, h('div', { class: 'ring', style: `--p:${Math.round(readBrief / brief.length * 100)}`, 'data-v': `${readBrief}/${brief.length}` }),
     h('div', {}, h('b', {}, readBrief >= brief.length ? 'Briefing gelesen' : 'Dein Briefing'), h('span', {}, `${brief.length} Geschichten · ca. ${brief.length * 2} Minuten` + (NEWCOUNT ? ` · ${NEWCOUNT} neu seit deinem letzten Besuch` : '')))));
   out.push(story(brief[0], 'hero'), brief.slice(1).map(c => story(c)));
+  const tn = trackNews(); if (tn.length) out.push(h('div', { class: 'trk' }, sec('Neu zu deinen verfolgten Themen', `${S.track.length} ${S.track.length === 1 ? 'Geschichte' : 'Geschichten'} im Blick`), tn.map(({ t, it }) => [h('p', { class: 'note', style: 'margin:0 4px 4px' }, 'Zu: ' + t.title), story({ lead: it, items: [it], id: it.id, n: 1 }, 'compact')])));
   const vids = videoPick(8, 2), due = dueGloss();
   if (vids.length || due) out.push(sec('Kurz erklärt', 'Videos zu deinen Themen', h('button', { class: 'more', onclick: () => go('learn') }, 'Alle')), h('div', { class: 'rail' }, due ? reviewCard(due) : null, vids.map(videoCard)));
   const fb = football(false);
@@ -630,6 +649,7 @@ function moreSheet(c) {
     mi('up', 'Mehr Meldungen wie diese', () => rate(it, 'up', c.id)), mi('down', 'Weniger Meldungen wie diese', () => rate(it, 'down', c.id)),
     mi('plus', `Mehr zu „${T.n}“`, () => topicNudge(it.topic, 1)), mi('minus', `Weniger zu „${T.n}“`, () => topicNudge(it.topic, -1)),
     mi('ban', `${label(it)} ausblenden`, () => { setSource(it.sid, false); toast(`${label(it)} ausgeblendet`, 'Rückgängig', () => setSource(it.sid, true)); }),
+    mi('bell', trackOf(c) ? 'Nicht mehr verfolgen' : 'Geschichte verfolgen', () => toggleTrack(c)),
     mi('share', 'Teilen', () => share(it)), mi('ext', 'Artikel öffnen', () => openArticle(it)));
 }
 /* Kurz zusammengefasst: aus den Teasern mehrerer Redaktionen die Sätze, die jeweils Neues beitragen (mit Quelle) */
@@ -651,6 +671,7 @@ function coverageSheet(c) {
   const dg = digest(c);
   const countries = new Set(c.items.map(i => (CAT.get(i.sid) || {}).country).filter(Boolean));
   sheet('Vollständige Berichterstattung', `${c.items.length} Berichte aus ${Object.keys(by).length} Redaktionen` + (countries.size > 1 ? ` · ${[...countries].join(', ')}` : ''),
+    h('button', { class: 'btn' + (trackOf(c) ? '' : ' pri'), style: 'margin:0 0 12px', onclick: () => { history.back(); setTimeout(() => toggleTrack(c), 30); } }, ic('bell'), trackOf(c) ? 'Nicht mehr verfolgen' : 'Verfolgen'),
     dg.length >= 2 ? h('div', { class: 'digest' }, h('b', {}, 'Kurz zusammengefasst'), h('ul', {}, dg.map(d => h('li', {}, d.x + ' ', h('span', { class: 'by' }, d.it.source))))) : null,
     c.items.slice().sort((a, b) => b.ts - a.ts).map(i => h('a', { class: 'cv', href: i.url, onclick: e => { e.preventDefault(); openArticle(i); } }, sbadge(i.source), h('div', { class: 'tx' }, h('b', {}, `${label(i)} · ${ago(i.ts)}${i.depth ? ' · Hintergrund' : ''}`), h('span', {}, i.title)))),
     h('p', { class: 'note', style: 'margin-top:12px' }, 'Tipp: Lies dieselbe Geschichte bei einer zweiten Redaktion. Unterschiede in Auswahl und Gewichtung schärfen den Blick.'));
@@ -825,5 +846,5 @@ if (NATIVE) {
   setTimeout(() => checkUpdate(false), 2500);
   if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
 } else if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, digest, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; }, get VIDS() { return VIDS; } };   // für Tests
+window.__mf = { get S() { return S; }, get VIEW() { return VIEW; }, reasons, decay, digest, reset() { RANK = null; SAM = { t: {}, s: {} }; }, go, render, rank, feedback, prepare, get ITEMS() { return ITEMS; }, get VIDS() { return VIDS; }, get BYID() { return BYID; }, toggleTrack, trackNews };   // für Tests
 })();
