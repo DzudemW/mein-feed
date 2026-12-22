@@ -323,9 +323,9 @@ function videoPick(n, perSrc, topic) {
 }
 function videoCard(it) {
   const im = img(it.img, 'vimg');
-  return h('button', { class: 'vcard' + (it.short ? ' short' : '') + (S.read[it.id] ? ' read' : ''), 'aria-label': 'Video ansehen: ' + it.title, onclick: () => videoSheet(it) },
+  return h('button', { class: 'vcard' + (S.read[it.id] ? ' read' : ''), 'aria-label': 'Video ansehen: ' + it.title, onclick: () => videoSheet(it) },
     h('span', { class: 'vthumb' }, im, h('span', { class: 'play' }, ic('play'))),
-    h('span', { class: 'vmeta' }, h('span', { class: 'vsrc' }, it.source, h('span', { class: 'dotsep' }), ago(it.ts)), h('b', {}, it.title)));
+    h('span', { class: 'vmeta' }, h('span', { class: 'vsrc' }, it.source, h('span', { class: 'dotsep' }), ago(it.ts), it.short ? h('span', { class: 'tag' }, 'Kurz') : null), h('b', {}, it.title)));
 }
 function videoRow(it) {
   const im = img(it.img, 'vimg');

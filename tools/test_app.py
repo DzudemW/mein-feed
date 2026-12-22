@@ -118,6 +118,7 @@ setTimeout(()=>{const F=[];try{
   if([...q('.story .hl')].some(e=>/Testvideo/.test(e.textContent)))F.push('Video im Briefing/Nachrichtenstrom');
   if([...q('.sec h2')].some(e=>/Klüger in 2 Minuten/.test(e.textContent)))F.push('„Klüger in 2 Minuten“ noch da');
   if(q('iframe').length)F.push('Player läuft schon vor dem Antippen');
+  const gr=new Set([...q('.vcard .vthumb')].map(e=>e.offsetWidth+'x'+e.offsetHeight));if(gr.size!==1)F.push('Videokarten verschieden groß: '+[...gr].join(', '));
   const first=q('.vcard')[0];first.click();
   const fr=q('#layer iframe');
   if(fr.length!==1||!/youtube-nocookie\\.com\\/embed\\/TESTVID/.test(fr[0].src)||!/autoplay=1/.test(fr[0].src))F.push('Sheet ohne Player: '+fr.length);
@@ -131,6 +132,7 @@ setTimeout(()=>{const F=[];try{
     if(q('iframe').length)F.push('iframe nach Schließen noch da');
     m.go('learn');
     const rows=q('.vrow').length, chips=[...q('.chips .chip')].filter(c=>/Alle|Politik|Sport|Wissen|Region/.test(c.textContent)).length;
+    const g2=new Set([...q('.vrow .vthumb')].map(e=>e.offsetWidth+'x'+e.offsetHeight));if(g2.size!==1)F.push('Videoliste verschieden groß: '+[...g2].join(', '));
     if(rows<5)F.push('Wissen: zu wenige Videos ('+rows+')');
     if(chips<3)F.push('Wissen: Filter fehlen');
     const sp=[...q('.chips .chip')].find(c=>c.textContent==='Sport');if(sp){sp.click();if(![...q('.vrow')].every(r=>/Sportschau/.test(r.textContent))||!q('.vrow').length)F.push('Themenfilter Sport');}
