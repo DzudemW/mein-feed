@@ -186,12 +186,15 @@ def main():
     tmp = tempfile.mkdtemp(prefix="mf-app-")
     shutil.copytree(os.path.join(ROOT, "docs"), tmp, dirs_exist_ok=True)
     json.dump(testfeed(), open(os.path.join(tmp, "feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    json.dump({"versionCode": 0}, open(os.path.join(tmp, "app.json"), "w"))
+    json.dump({"versionCode": 0, "build": "bbbbbbbb"}, open(os.path.join(tmp, "app.json"), "w"))
+    js = open(os.path.join(tmp, "app.js"), encoding="utf-8").read()
+    open(os.path.join(tmp, "app_alt.js"), "w", encoding="utf-8").write(js.replace("__BUILD__", "aaaaaaaa"))
     page = open(os.path.join(tmp, "index.html"), encoding="utf-8").read()
     cases = {"einfuehrung": {"v": 3}, "app": {"v": 3, "onboarded": True}, "dunkel": {"v": 3, "onboarded": True, "ui": {"theme": "dark", "img": True, "fs": 1.1, "pause": 20}},
              "kurzbefehl": {"v": 3, "onboarded": True, "_query": "?v=region"},
              "farben": {"v": 3, "onboarded": True, "_farben": True, "ui": {"theme": "dark", "accent": "ozean", "bg": "schwarz", "img": True, "fs": 1, "pause": 20}},
              "videos": {"v": 3, "onboarded": True, "_videos": True, "ui": {"theme": "light", "img": False, "fs": 1, "pause": 0}},
+             "version": {"v": 3, "onboarded": True, "_version": True},
              "verfolgen": {"v": 3, "onboarded": True, "_track": True},
              "lernen": {"v": 3, "onboarded": True, "_learn": True}}
     class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -204,6 +207,10 @@ def main():
         html = page.replace('<meta charset="utf-8">', '<meta charset="utf-8">' + DRIVER % json.dumps(state), 1)
         if state.get("_learn"):  # Zufall fest, damit das Thompson-Sampling wiederholbar ist
             html = html.replace("</title>", "</title>" + SEED, 1).replace("</body>", LEARN + "</body>")
+        elif state.get("_version"):  # alte Oberfläche im Speicher: lädt genau einmal neu, keine Schleife
+            html = html.replace("app.js?v=__BUILD__", "app_alt.js").replace("</body>", """<script>
+const n=+(sessionStorage.n||0)+1;sessionStorage.n=n;
+setTimeout(()=>{document.title=!__err.length&&n===2?'OK Neue Version einmal geladen':'FEHLER Ladevorgänge: '+n+' '+__err.join(' | ');},3000)</script></body>""")
         elif state.get("_track"):  # Geschichte verfolgen: neue passende Meldung erscheint oben
             html = html.replace("</body>", TRACK + "</body>")
         elif state.get("_videos"):  # Videoreihe, Player erst nach Tippen, iframe weg nach Schließen

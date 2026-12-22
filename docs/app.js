@@ -810,6 +810,16 @@ async function refresh(manual) {
   } catch (e) { if (!D) { loadErr = true; render(); } else if (manual) toast('Keine Verbindung. Du siehst den letzten Stand.'); }
   finally { if (ptr) ptr.remove(); }
 }
+/* Neue Oberfläche übernehmen: Die App bleibt auf dem Handy oft tagelang im Speicher und würde sonst die alte behalten */
+async function checkShell() {
+  if (!/^[0-9a-f]{8}$/.test(BUILD)) return;
+  try {
+    const j = await (await fetch(BASE + 'app.json?t=' + Date.now(), { cache: 'no-store' })).json(), b = j.build;
+    if (!b || b === BUILD || sessionStorage.getItem('mf-shell') === b) return;   // je Version höchstens ein Versuch
+    const go = () => { sessionStorage.setItem('mf-shell', b); flushSkips(); saveNow(); location.replace(location.pathname + '?b=' + b); };
+    if (!SHEET && S.onboarded && window.scrollY < 300) go(); else toast('Neue Version der App ist da', 'Laden', go);
+  } catch (e) {}
+}
 function newPill() { document.querySelectorAll('.newpill').forEach(x => x.remove());
   const p = h('button', { class: 'newpill', onclick: () => { p.remove(); if (pending) { flushSkips(); prepare(pending); pending = null; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, ic('refresh'), 'Neue Meldungen');
   document.getElementById('layer').append(p); }
@@ -823,7 +833,8 @@ function newPill() { document.querySelectorAll('.newpill').forEach(x => x.remove
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { flushSkips(); if (!S.pending) S.lastVisit = Date.now(); saveNow(); }
   else { returned(); decay(); if (Date.now() - sessionStart > 30 * 6e4) { sessionStart = Date.now(); pauseShown = false; }
-    if (Date.now() - loadedAt > 10 * 6e4) refresh(false); else render(); }
+    if (Date.now() - loadedAt > 10 * 6e4) refresh(false); else render();
+    checkShell(); }
 });
 
 /* ═════════════ Start ═════════════ */
@@ -838,7 +849,7 @@ applyTheme(); decay();
 if (S.pending && Date.now() - S.pending.at > 3600e3) S.pending = null;
 try { const c = localStorage.getItem(CACHE); if (c) prepare(JSON.parse(c)); } catch (e) {}
 render();
-refresh(false);
+refresh(false); checkShell();
 if (NATIVE) {
   nat('SplashScreen', 'hide');
   const B = plug('Browser'); if (B) try { B.addListener('browserFinished', () => { returned(); render(); }); } catch (e) {}

@@ -48,6 +48,10 @@ jobs:
             && cp font/package/files/inter-latin-wght-normal.woff2 "$GITHUB_WORKSPACE/docs/fonts/inter.woff2"
           ls -la "$GITHUB_WORKSPACE/docs" "$GITHUB_WORKSPACE/docs/fonts"
 
+      # Kennung der Oberfläche: ändert sich nur, wenn sich die App-Dateien ändern (nicht bei jedem Feed-Lauf)
+      - name: Kennung der Oberfläche berechnen
+        run: echo "BUILD=$(cat docs/index.html docs/app.css docs/app.js docs/sw.js | sha256sum | cut -c1-8)" >> "$GITHUB_ENV"
+
       - name: App-Version für die Update-Prüfung
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,7 +62,7 @@ jobs:
           r = json.load(open("/tmp/rel.json"))
           tag = r.get("tagName", "")
           code = int(tag.rsplit(".", 1)[-1]) if tag[:1] == "v" and tag.rsplit(".", 1)[-1].isdigit() else 0
-          out = {"versionCode": code, "versionName": tag.lstrip("v"), "published": r.get("publishedAt", ""),
+          out = {"build": os.environ["BUILD"], "versionCode": code, "versionName": tag.lstrip("v"), "published": r.get("publishedAt", ""),
                  "notes": (r.get("body") or "")[:600],
                  "url": "https://github.com/%s/releases/latest/download/mein-feed.apk" % os.environ["GITHUB_REPOSITORY"]}
           json.dump(out, open("docs/app.json", "w"), ensure_ascii=False)
@@ -66,7 +70,7 @@ jobs:
           PY
 
       - name: Versionsnummer in die Seite schreiben
-        run: sed -i "s/__BUILD__/${{ github.run_number }}/g" docs/index.html docs/sw.js
+        run: sed -i "s/__BUILD__/$BUILD/g" docs/index.html docs/app.js docs/sw.js
 
       # Hält den Signierschlüssel der Android-App im GitHub-Zwischenspeicher aktiv (wird sonst nach 7 Tagen gelöscht).
       - name: Signierschlüssel aktiv halten

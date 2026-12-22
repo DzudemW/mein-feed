@@ -50,7 +50,8 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
    `*.md`) und veröffentlicht sofort. Vor jedem Push die Prüfbefehle und Tests oben ausführen.
 5. **Keine Commits aus dem Feed-Lauf.** `docs/feed.json`, `docs/capacitor.js`, `docs/fonts/` sind in `.gitignore`.
    Einzige Ausnahme: leerer Keep-alive-Commit alle 45 Tage (sonst pausiert GitHub den Zeitplan).
-6. **`__BUILD__` nicht ersetzen** (in `index.html`, `app.js`, `sw.js`): setzt der Workflow für Cache-Busting.
+6. **`__BUILD__` nicht ersetzen** (in `index.html`, `app.js`, `sw.js`): setzt der Workflow (Prüfsumme der App-Dateien, auch als `build` in `app.json`).
+   `checkShell()` in `app.js` vergleicht beides beim Start und beim Zurückkehren und lädt eine neue Oberfläche selbst nach.
 7. **Android-Signierschlüssel** liegt nur im Actions-Cache `android-signing-v1`. Cache-Key nie ändern, Schlüssel nie
    neu erzeugen, Schritt „Signierschlüssel aktiv halten“ in `feed.yml` nicht entfernen: sonst lassen sich
    App-Updates nicht mehr installieren.
