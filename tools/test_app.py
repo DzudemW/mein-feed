@@ -104,7 +104,7 @@ setTimeout(()=>{const F=[];try{
   const sw=[...document.querySelectorAll('.swatch')].find(b=>b.getAttribute('aria-label')==='Bernstein');sw.click();
   if(r.getAttribute('data-accent')!=='bernstein'||v('--brand')!=='#f5b14c')F.push('Klick Bernstein: '+v('--brand'));
   [...document.querySelectorAll('.swatch')].find(b=>b.getAttribute('aria-label')==='Indigo').click();
-  if(r.hasAttribute('data-accent')||v('--brand')!=='#9096ff')F.push('Zurück zu Indigo: '+v('--brand'));
+  if(r.hasAttribute('data-accent')||v('--brand')!=='#9ea3ff')F.push('Zurück zu Indigo: '+v('--brand'));
 }catch(e){F.push('Treiber: '+e.message);}
 document.title=(__err.length||F.length)?'FEHLER '+__err.concat(F).join(' | '):'OK Farben';},1200);
 </script>"""

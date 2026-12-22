@@ -727,7 +727,7 @@ async function checkUpdate(manual) {
     render();
   } catch (e) { if (manual) toast('Update-Prüfung gerade nicht möglich'); }
 }
-const ACCENTS = [['indigo', 'Indigo', '#4f46e5', '#9096ff'], ['ozean', 'Ozean', '#0369a1', '#5cbcf2'], ['smaragd', 'Smaragd', '#047857', '#4fd1a1'],
+const ACCENTS = [['indigo', 'Indigo', '#4f46e5', '#9ea3ff'], ['ozean', 'Ozean', '#0369a1', '#5cbcf2'], ['smaragd', 'Smaragd', '#047857', '#4fd1a1'],
   ['bordeaux', 'Bordeaux', '#be123c', '#ff8aa0'], ['bernstein', 'Bernstein', '#a34a06', '#f5b14c'], ['graphit', 'Graphit', '#374151', '#c3cad6']];
 function applyTheme() {
   const dark = S.ui.theme === 'dark' || (S.ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -735,7 +735,7 @@ function applyTheme() {
   root.toggleAttribute('data-dark', dark); root.style.setProperty('--fs', S.ui.fs || 1);
   if (S.ui.accent && S.ui.accent !== 'indigo') root.setAttribute('data-accent', S.ui.accent); else root.removeAttribute('data-accent');
   if (S.ui.bg && S.ui.bg !== 'std') root.setAttribute('data-bg', S.ui.bg); else root.removeAttribute('data-bg');
-  const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || (dark ? '#0a0b0f' : '#f3f4f7');
+  const bg = getComputedStyle(root).getPropertyValue('--bg').trim() || (dark ? '#1a1d2e' : '#f3f4f7');
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', bg));
   if (NATIVE) { nat('StatusBar', 'setStyle', { style: dark ? 'DARK' : 'LIGHT' }); nat('StatusBar', 'setBackgroundColor', { color: bg }); }
 }

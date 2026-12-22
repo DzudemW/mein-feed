@@ -40,6 +40,10 @@ for name, (lt, dk) in accents.items():
     for mode, vals, bgs, ink in (("hell", lt, light_bgs, root["--brand-ink"]), ("dunkel", dk, dark_bgs, dark["--brand-ink"])):
         brand = vals["--brand"]
         checks = [("Akzent auf " + b, ratio(brand, b)) for pair in bgs for b in pair] + [("Schrift auf Akzent", ratio(ink, brand))]
+        checks.append(("Akzent auf weicher Fläche", ratio(brand, vals["--brand-soft"])))
+        if mode == "dunkel":  # Knöpfe mit Verlauf; Nebentext auf allen Ebenen
+            checks.append(("Schrift auf Verlaufsende", ratio(ink, vals["--brand-2"])))
+            checks += [("Nebentext auf " + k, ratio(dark["--text-3"], dark[k])) for k in ("--bg", "--surface", "--surface-2")]
         for what, r in checks:
             if r < 4.5:
                 fails += 1
