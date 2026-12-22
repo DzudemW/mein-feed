@@ -330,7 +330,7 @@ function videoCard(it) {
 function videoRow(it) {
   const im = img(it.img, 'vimg');
   return h('button', { class: 'vrow' + (S.read[it.id] ? ' read' : ''), 'aria-label': 'Video ansehen: ' + it.title, onclick: () => videoSheet(it) },
-    h('span', { class: 'vthumb' + (it.short ? ' short' : '') }, im, h('span', { class: 'play' }, ic('play'))),
+    h('span', { class: 'vthumb' }, im, h('span', { class: 'play' }, ic('play'))),
     h('span', { class: 'vmeta' }, h('span', { class: 'vsrc' }, it.source, h('span', { class: 'dotsep' }), ago(it.ts), it.short ? h('span', { class: 'tag' }, 'Kurz') : null), h('b', {}, it.title)));
 }
 function watched(it) { feedback(it, 'click'); if (!S.read[it.id]) { S.read[it.id] = Date.now(); stat('open', it.topic); } saveNow(); }
@@ -408,7 +408,7 @@ function greet() { const hr = new Date().getHours(); return hr < 5 ? 'Gute Nacht
 const dateLine = () => new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
 function knowPool() { const K = (D && D.knowledge) || [], day = new Date().getDate(), order = day % 2 ? ['wusstest', 'heute', 'tfa', 'gefragt', 'bild'] : ['tfa', 'wusstest', 'heute', 'bild', 'gefragt']; const out = []; for (const t of order) for (const k of K) if (k.type === t) out.push(k); return out; }
 function skeleton() { return [h('div', { class: 'hero-head' }, h('h1', {}, greet()), h('p', {}, dateLine())), [0, 1, 2].map(() => h('div', { class: 'sk' }, h('i', { style: 'width:40%' }), h('i', { style: 'width:95%;height:16px' }), h('i', { style: 'width:80%;height:16px' }), h('i', { style: 'width:60%' })))]; }
-function emptyView() { return h('div', { class: 'empty' }, loadErr ? 'Der Feed konnte nicht geladen werden. Zieh nach unten oder tippe oben auf Aktualisieren.' : 'Für deine Auswahl gibt es gerade keine Meldungen. Schalte unter „Quellen“ weitere Zeitungen an.'); }
+function emptyView() { return h('div', { class: 'empty' }, ic(loadErr ? 'refresh' : 'layers'), loadErr ? 'Der Feed konnte nicht geladen werden. Zieh nach unten oder tippe oben auf Aktualisieren.' : 'Für deine Auswahl gibt es gerade keine Meldungen. Schalte unter „Quellen“ weitere Zeitungen an.'); }
 
 function vForYou() {
   const R = rank(), used = new Set(), out = [];
@@ -456,7 +456,7 @@ function vHead() {
   return [h('div', { class: 'hero-head' }, h('h1', {}, 'Schlagzeilen'), h('p', {}, 'Was gerade wichtig ist: je mehr Zeitungen berichten, desto weiter oben')),
     h('div', { class: 'chips', style: 'margin-top:12px' }, h('button', { class: 'chip' + (HEAD_TOPIC === 'all' ? ' on' : ''), onclick: () => { HEAD_TOPIC = 'all'; render(); } }, 'Alle'),
       present.map(t => h('button', { class: 'chip' + (HEAD_TOPIC === t ? ' on' : ''), onclick: () => { HEAD_TOPIC = t; haptic(); render(); window.scrollTo(0, 0); } }, topicOf(t).n))),
-    first ? [story(first, 'hero'), shown.slice(1).map(c => story(c))] : h('div', { class: 'empty' }, 'Gerade nichts in diesem Bereich.'),
+    first ? [story(first, 'hero'), shown.slice(1).map(c => story(c))] : h('div', { class: 'empty' }, ic('paper'), 'Gerade nichts in diesem Bereich.'),
     list.length > shown.length ? h('div', { class: 'btns', style: 'margin:16px 0' }, h('button', { class: 'btn', onclick: () => { MORE += 20; render(); } }, 'Mehr anzeigen')) : null];
 }
 function vRegion() {
@@ -498,7 +498,7 @@ function glossList() {
 }
 function vSaved() {
   const out = [h('div', { class: 'hero-head' }, h('h1', {}, 'Gemerkt'), h('p', {}, S.saved.length ? `${S.saved.length} Meldungen` : 'Für später'))];
-  if (!S.saved.length) return [...out, h('div', { class: 'empty' }, 'Tippe bei einer Meldung auf das Lesezeichen. Sie bleibt hier, auch wenn sie aus dem Feed verschwindet.')];
+  if (!S.saved.length) return [...out, h('div', { class: 'empty' }, ic('save'), 'Tippe bei einer Meldung auf das Lesezeichen. Sie bleibt hier, auch wenn sie aus dem Feed verschwindet.')];
   return [...out, h('div', { style: 'height:12px' }), S.saved.map(s => { const it = BYID.get(s.id) || Object.assign({ _tok: toks(s.title), kind: 'news' }, s); return story({ lead: it, items: [it], id: s.id, n: 1 }); })];
 }
 function vSearch() {
@@ -509,7 +509,7 @@ function vSearch() {
   setTimeout(() => { if (!QUERY) inp.focus(); }, 60);
   return [h('div', { class: 'hero-head' }, h('h1', {}, 'Suche')), h('div', { class: 'search' }, inp),
     q ? h('button', { class: 'btn', style: 'margin:0 0 14px', onclick: () => lookup(QUERY.trim(), null) }, ic('book'), `„${QUERY.trim()}“ bei Wikipedia nachschlagen`) : null,
-    q ? (res.length ? res.map(i => story({ lead: i, items: [i], id: i.cluster || i.id, n: 1 }, 'compact')) : h('div', { class: 'empty' }, 'Keine Meldung gefunden.')) : h('p', { class: 'note' }, 'Suche in allen Meldungen der letzten Tage, etwa nach einem Verein, einer Person oder einem Thema.')];
+    q ? (res.length ? res.map(i => story({ lead: i, items: [i], id: i.cluster || i.id, n: 1 }, 'compact')) : h('div', { class: 'empty' }, ic('search'), 'Keine Meldung gefunden. Versuch es mit einem kürzeren oder anderen Wort.')) : h('p', { class: 'note' }, 'Suche in allen Meldungen der letzten Tage, etwa nach einem Verein, einer Person oder einem Thema.')];
 }
 
 /* Profil und Einstellungen */
@@ -535,13 +535,13 @@ function vProfile() {
       li('clock', 'Lese-Pause vorschlagen', S.ui.pause ? `Nach ${S.ui.pause} Minuten am Stück` : 'Aus', h('select', { class: 'val', style: 'border:0;background:none', onchange: e => { S.ui.pause = +e.target.value; save(); render(); } }, [[0, 'Aus'], [10, '10 Min.'], [20, '20 Min.'], [30, '30 Min.'], [45, '45 Min.']].map(([v, l]) => h('option', { value: v, selected: v === S.ui.pause }, l))))),
     sec('Darstellung'),
     h('div', { class: 'group' },
-      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Farbmodus'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => h('button', { class: S.ui.theme === k ? 'on' : '', onclick: () => { S.ui.theme = k; applyTheme(); save(); render(); } }, l))))),
-      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Akzentfarbe'),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Farbmodus'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([k, l]) => h('button', { class: S.ui.theme === k ? 'on' : '', 'aria-pressed': S.ui.theme === k ? 'true' : 'false', onclick: () => { S.ui.theme = k; applyTheme(); save(); render(); } }, l))))),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('palette')), h('div', { class: 'tx' }, h('b', {}, 'Akzentfarbe'),
         h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Akzentfarbe' }, ACCENTS.map(([k, l, c1, c2]) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': (S.ui.accent || 'indigo') === k ? 'true' : 'false', 'aria-label': l, title: l,
-          style: 'background:' + (document.documentElement.hasAttribute('data-dark') ? c2 : c1), onclick: () => { S.ui.accent = k; save(); applyTheme(); render(); haptic(); } }))))),
-      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('sun')), h('div', { class: 'tx' }, h('b', {}, 'Hintergrund'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['std', 'Standard'], ['papier', 'Papier'], ['schwarz', 'Schwarz']].map(([k, l]) => h('button', { class: (S.ui.bg || 'std') === k ? 'on' : '', onclick: () => { S.ui.bg = k; save(); applyTheme(); render(); haptic(); } }, l))),
-        h('div', { class: 'note', style: 'margin-top:6px' }, 'Papier wirkt im hellen, Schwarz im dunklen Modus'))),
-      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('type')), h('div', { class: 'tx' }, h('b', {}, 'Schriftgröße'), h('div', { class: 'seg', style: 'margin-top:8px' }, [[.93, 'Klein'], [1, 'Normal'], [1.1, 'Groß']].map(([k, l]) => h('button', { class: S.ui.fs === k ? 'on' : '', onclick: () => { S.ui.fs = k; applyTheme(); save(); render(); } }, l))))),
+          style: '--c:' + (document.documentElement.hasAttribute('data-dark') ? c2 : c1), onclick: () => { S.ui.accent = k; save(); applyTheme(); render(); haptic(); } }))))),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('layers')), h('div', { class: 'tx' }, h('b', {}, 'Hintergrund'), h('div', { class: 'seg', style: 'margin-top:8px' }, [['std', 'Standard'], ['papier', 'Papier'], ['schwarz', 'Schwarz']].map(([k, l]) => h('button', { class: (S.ui.bg || 'std') === k ? 'on' : '', 'aria-pressed': (S.ui.bg || 'std') === k ? 'true' : 'false', onclick: () => { S.ui.bg = k; save(); applyTheme(); render(); haptic(); } }, l))),
+        h('span', { style: 'margin-top:8px' }, 'Papier wirkt im hellen, Schwarz im dunklen Modus'))),
+      h('div', { class: 'li' }, h('span', { class: 'ic' }, ic('type')), h('div', { class: 'tx' }, h('b', {}, 'Schriftgröße'), h('div', { class: 'seg', style: 'margin-top:8px' }, [[.93, 'Klein'], [1, 'Normal'], [1.1, 'Groß']].map(([k, l]) => h('button', { class: S.ui.fs === k ? 'on' : '', 'aria-pressed': S.ui.fs === k ? 'true' : 'false', onclick: () => { S.ui.fs = k; applyTheme(); save(); render(); } }, l))))),
       li('img', 'Bilder laden', 'Aus spart Datenvolumen', sw(S.ui.img, 'Bilder laden', v => { S.ui.img = v; save(); render(); }))),
     sec('Daten und App'),
     h('div', { class: 'group' },
@@ -562,16 +562,16 @@ function vSources() {
   const counts = {}; for (const it of ALL) counts[it.sid] = (counts[it.sid] || 0) + 1;
   const status = {}; for (const s of (D && D.status) || []) if (s.id) status[s.id] = s;
   const out = [h('div', { class: 'hero-head' }, h('h1', {}, 'Quellen'), h('p', {}, 'Nur renommierte Redaktionen, öffentlich-rechtliche Sender, Wissenschaft und amtliche Stellen. Du entscheidest, was davon in deinen Feed kommt.')),
-    h('div', { class: 'btns', style: 'justify-content:flex-start;margin:14px 0 0' }, h('button', { class: 'btn', onclick: () => { S.src = {}; filterItems(); save(); render(); toast('Empfohlene Auswahl wiederhergestellt'); } }, 'Empfohlene Auswahl'))];
+    h('div', { class: 'btns', style: 'justify-content:flex-start;margin:14px 0 0' }, h('button', { class: 'btn on-bg', onclick: () => { S.src = {}; filterItems(); save(); render(); toast('Empfohlene Auswahl wiederhergestellt'); } }, 'Empfohlene Auswahl'))];
   for (const c of cats) {
     const list = all.filter(s => s.cat === c.id); if (!list.length) continue;
     const n = list.filter(s => srcOn(s.id)).length;
     out.push(sec(c.name, `${n} von ${list.length} aktiv`), h('div', { class: 'group' }, list.map(s => {
       const st = status[s.id], A = arm(S.s, s.name), sig = signals(A);
       return h('div', { class: 'li' }, sbadge(s.name), h('div', { class: 'tx' }, h('b', {}, s.name + (s.section ? ' · ' + s.section : '')), h('span', {}, s.about),
-        h('div', { class: 'meta-line' }, h('span', { class: 'mini' }, s.type), h('span', { class: 'mini' }, s.country === 'INT' ? 'International' : s.country), h('span', { class: 'mini ' + (s.pay === 'frei' ? 'free' : 'pay') }, PAY[s.pay] || s.pay),
-          s.lang === 'en' ? h('span', { class: 'mini' }, 'Englisch') : null, counts[s.id] ? h('span', { class: 'mini' }, (counts[s.id] === 1 ? '1 Meldung' : `${counts[s.id]} Meldungen`)) : null,
-          st && !st.ok ? h('span', { class: 'mini pay' }, 'gerade gestört') : null, sig >= 2 ? h('span', { class: 'mini' }, `gefällt dir ${Math.round(mean(A) * 100)} %`) : null)),
+        h('span', { class: 'facts' }, [s.type, s.country === 'INT' ? 'International' : s.country === 'DE' ? null : s.country, s.lang === 'en' ? 'Englisch' : null,
+          counts[s.id] ? (counts[s.id] === 1 ? '1\u00a0Meldung' : `${counts[s.id]}\u00a0Meldungen`) : null, sig >= 2 ? `gefällt dir ${Math.round(mean(A) * 100)} %` : null].filter(Boolean).join(' · '),
+          s.pay !== 'frei' ? h('span', { class: 'mini pay' }, PAY[s.pay] || s.pay) : null, st && !st.ok ? h('span', { class: 'mini off' }, 'gerade gestört') : null)),
         sw(srcOn(s.id), s.name, v => setSource(s.id, v)));
     })));
   }
@@ -727,8 +727,8 @@ async function checkUpdate(manual) {
     render();
   } catch (e) { if (manual) toast('Update-Prüfung gerade nicht möglich'); }
 }
-const ACCENTS = [['indigo', 'Indigo', '#ecebff', '#22234a'], ['ozean', 'Ozean', '#e0f2fe', '#0f2a3d'], ['smaragd', 'Smaragd', '#dcfce7', '#0f2e24'],
-  ['bordeaux', 'Bordeaux', '#ffe4e6', '#3a1520'], ['bernstein', 'Bernstein', '#fef3c7', '#33240f'], ['graphit', 'Graphit', '#e5e7eb', '#262a34']];
+const ACCENTS = [['indigo', 'Indigo', '#4f46e5', '#9096ff'], ['ozean', 'Ozean', '#0369a1', '#5cbcf2'], ['smaragd', 'Smaragd', '#047857', '#4fd1a1'],
+  ['bordeaux', 'Bordeaux', '#be123c', '#ff8aa0'], ['bernstein', 'Bernstein', '#a34a06', '#f5b14c'], ['graphit', 'Graphit', '#374151', '#c3cad6']];
 function applyTheme() {
   const dark = S.ui.theme === 'dark' || (S.ui.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   const root = document.documentElement;
@@ -772,7 +772,7 @@ addEventListener('popstate', e => { if (SHEET) { closeSheet(); return; } const v
 function topbar() {
   const sub = VIEW in SUB;
   return [sub ? h('button', { class: 'ib', 'aria-label': 'Zurück', onclick: () => history.length > 1 ? history.back() : go('foryou') }, ic('back')) : null,
-    h('div', { class: 'mark' }, sub ? null : h('span', { class: 'logo' }, ic('logo')), h('span', {}, sub ? ({ search: 'Suche', profile: 'Dein Feed', sources: 'Quellen', topics: 'Themen', follow: 'Ich folge', learned: 'Gelernt', status: 'Abruf-Status' })[VIEW] : 'Mein Feed')),
+    h('div', { class: 'mark' + (sub ? ' sub' : '') }, sub ? null : h('span', { class: 'logo' }, ic('logo')), h('span', {}, sub ? ({ search: 'Suche', profile: 'Dein Feed', sources: 'Quellen', topics: 'Themen', follow: 'Ich folge', learned: 'Gelernt', status: 'Abruf-Status' })[VIEW] : 'Mein Feed')),
     h('button', { class: 'ib', 'aria-label': 'Suchen', onclick: () => go('search') }, ic('search')),
     h('button', { class: 'ib', 'aria-label': 'Aktualisieren', onclick: () => refresh(true) }, ic('refresh')),
     h('button', { class: 'ib', 'aria-label': 'Dein Feed und Einstellungen', onclick: () => go('profile') }, h('span', { class: 'avatar' }, ic('user')), UPDATE ? h('span', { class: 'dot' }) : null)];
