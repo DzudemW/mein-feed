@@ -8,12 +8,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: [tools/**, android-app/**, .github/workflows/android.yml, .github/workflows/quellen-pruefen.yml, "*.md"]
+    paths-ignore: [tools/**, android-app/**, .github/workflows/android.yml, .github/workflows/takt.yml, .github/workflows/quellen-pruefen.yml, "*.md"]
 
 permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write      # startet den Takt (takt.yml), falls er steht
 
 concurrency:
   group: pages
@@ -85,6 +86,16 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      # Stündlicher Takt: läuft er nicht, hier wieder anstoßen
+      - name: Takt prüfen
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          offen=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/takt.yml/runs?per_page=5" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          [ "$offen" != "0" ] || gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/takt.yml/dispatches" -f ref=main
 
       # GitHub pausiert Zeitpläne nach 60 Tagen ohne Commit. Ein leerer Commit alle 45 Tage verhindert das.
       - name: Zeitplan aktiv halten

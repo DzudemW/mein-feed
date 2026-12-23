@@ -13,9 +13,10 @@ Live: Web https://dzudemw.github.io/mein-feed/ · Android-APK https://github.com
 | `docs/` | Die App (statisch, ohne Build-Schritt): `index.html`, `app.js` (Logik, Lernen, localStorage-Schlüssel `meinfeed-v2`), `app.css`, `sw.js`, `manifest.json` |
 | `android-app/` | Capacitor-7-Hülle; lädt die Oberfläche live von GitHub Pages |
 | `tools/` | `quellen_pruefen.py` + `kandidaten.json` (neue Quellen testen), `quellen_liste.py` (erzeugt `QUELLEN.md`), `ligen_suchen.py` (hessenschau-Ligaseiten schonend suchen), `test_fetch.py` (Abruf mit Testserver), `test_app.py` (App headless in Chrome), `test_farben.py` (Kontrast der Farbdesigns); `quellen_pruefen.py --youtube @handle` prüft YouTube-Kanäle (Workflow-Eingabe `youtube`) |
-| `ANLEITUNG-AKTUALITAET.md` | Klick-Anleitung für Dominik: stündlicher Feed-Start per cron-job.org |
+| `ANLEITUNG-AKTUALITAET.md` | Klick-Anleitung für Dominik: Wartezeit für den stündlichen Takt einstellen |
 | `QUELLEN.md` | Quellenliste zum Abhaken, aus `sources.json` erzeugt – nicht von Hand pflegen |
 | `.github/workflows/feed.yml` | Feed bauen und auf Pages veröffentlichen (Zeitplan 06–24 Uhr stündlich, bei Push, auf Abruf) |
+| `.github/workflows/takt.yml` | Startet den Feed stündlich und sich selbst neu; wartet kostenlos über den Wait timer der Umgebung `takt` (muss Dominik einmal einstellen) |
 | `.github/workflows/android.yml` | APK bauen, signieren, als Release veröffentlichen (bei Änderung in `android-app/`) |
 | `.github/workflows/quellen-pruefen.yml` | Kandidaten testen (bei Änderung an Kandidaten, Prüf- oder Liga-Skript) |
 | `.github/workflows/tests.yml` | Tests bei jedem Push (alle Branches, auch Dependabot) |
@@ -61,9 +62,8 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
 
 ## Gut zu wissen
 
-- GitHub führt den stündlichen Zeitplan oft nur 1–2× am Tag aus (gemessen 09.–13.12.). Für Aktualität hilft
-  nur ein externer Auslöser (`workflow_dispatch`): Einrichtung per cron-job.org in `ANLEITUNG-AKTUALITAET.md`
-  (muss Dominik selbst machen, Token nötig); Empfehlungen im STAND-Dokument der Nachtschicht.
+- GitHub führt den stündlichen Zeitplan oft nur 2–3× am Tag aus. Für Aktualität sorgt `takt.yml` (seit 23.12.), sobald in
+  den Repo-Einstellungen der Wait timer der Umgebung `takt` auf 50 Minuten steht; ohne ihn bricht die Kette sofort ab.
 - Videos: Kategorie `videos` in `sources.json` (YouTube-Feeds, `kind: video`, `max_age_hours.video`). `fetch.py` liefert je Video `vid`, `short`,
   Bild `i.ytimg.com/vi/<vid>/hqdefault.jpg`; nicht bündeln, nicht anreichern. Die App (`videoCard`, `videoSheet`) hält sie aus dem
   Nachrichtenstrom heraus und lädt den Player (youtube-nocookie) erst beim Antippen.

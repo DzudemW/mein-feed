@@ -1,0 +1,38 @@
+name: Takt
+
+# Hält den Feed stündlich frisch, weil GitHub den Zeitplan in feed.yml meist auslässt (gemessen: 2–3 statt 18 Läufe am Tag).
+# So geht es: Der Auftrag hängt an der Umgebung „takt“. Deren Wartezeit (Wait timer, 50 Minuten) hält ihn zurück, ohne
+# dass ein Rechner läuft. Danach startet er den Feed und sich selbst neu. Kein Token, kein fremder Dienst.
+# Einmal einrichten: Settings → Environments → takt → Wait timer 50 → Save protection rules.
+# Ohne Wartezeit bricht die Kette sofort ab (Prüfung unten). Anhalten: diesen Workflow auf GitHub deaktivieren.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: takt
+  cancel-in-progress: false
+
+jobs:
+  weiter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: takt
+    steps:
+      - name: Feed und nächsten Takt starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          gewartet=$(( ($(date +%s) - $(date -d "$start" +%s)) / 60 ))
+          echo "Gewartet: $gewartet Minuten"
+          if [ "$gewartet" -lt 30 ]; then
+            echo "::notice::Keine Wartezeit eingestellt. Settings → Environments → takt → Wait timer 50 → Save protection rules."
+            exit 0
+          fi
+          if [ "$(TZ=Europe/Berlin date +%-H)" -ge 6 ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/feed.yml/dispatches" -f ref=main
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/takt.yml/dispatches" -f ref=main

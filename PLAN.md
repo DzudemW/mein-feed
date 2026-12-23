@@ -169,6 +169,8 @@ ein Video spielt im Browser (in der Android-App zumindest „Bei YouTube öffnen
 
 ## Paket C – Anleitung „Feed stündlich frisch“ (für Dominik, nur Doku)
 
+**Überholt seit 23.12.:** `takt.yml` löst das ohne Token und ohne fremden Dienst, siehe `ANLEITUNG-AKTUALITAET.md`.
+
 GitHub startet den stündlichen Zeitplan nur 1–2× am Tag. Abhilfe: cron-job.org ruft stündlich den
 `workflow_dispatch` auf. Dominik muss es selbst einrichten (Token). Datei `ANLEITUNG-AKTUALITAET.md` schreiben,
 **ganz genaue, kurze Klick-Anleitung, nichts zum Nachdenken, kein Passwort zum Merken**:
