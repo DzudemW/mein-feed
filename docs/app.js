@@ -571,7 +571,7 @@ function vSources() {
       return h('div', { class: 'li' }, sbadge(s.name), h('div', { class: 'tx' }, h('b', {}, s.name + (s.section ? ' · ' + s.section : '')), h('span', {}, s.about),
         h('span', { class: 'facts' }, [s.type, s.country === 'INT' ? 'International' : s.country === 'DE' ? null : s.country, s.lang === 'en' ? 'Englisch' : null,
           counts[s.id] ? (counts[s.id] === 1 ? '1\u00a0Meldung' : `${counts[s.id]}\u00a0Meldungen`) : null, sig >= 2 ? `gefällt dir ${Math.round(mean(A) * 100)} %` : null].filter(Boolean).join(' · '),
-          s.pay !== 'frei' ? h('span', { class: 'mini pay' }, PAY[s.pay] || s.pay) : null, st && !st.ok ? h('span', { class: 'mini off' }, 'gerade gestört') : null)),
+          s.pay !== 'frei' ? h('span', { class: 'mini pay' }, PAY[s.pay] || s.pay) : null, st && st.still ? h('span', { class: 'mini off' }, st.still.replace(/\s*\(.*$/, '')) : st && !st.ok ? h('span', { class: 'mini off' }, 'gerade gestört') : null)),
         sw(srcOn(s.id), s.name, v => setSource(s.id, v)));
     })));
   }
@@ -608,7 +608,7 @@ function vLearned() {
 function vStatus() {
   const st = (D && D.status) || [];
   return [h('div', { class: 'hero-head' }, h('h1', {}, 'Abruf-Status'), h('p', {}, D ? `Letzter Abruf ${new Date(D.updated).toLocaleString('de-DE')} Uhr. Stündlich von 6 bis 24 Uhr.` : '')), h('div', { style: 'height:14px' }),
-    h('div', { class: 'group' }, st.map(s => h('div', { class: 'li' }, h('div', { class: 'tx' }, h('b', {}, s.name), s.err ? h('span', {}, s.err) : null), h('span', { class: 'val', style: `color:${s.ok ? 'var(--pos)' : 'var(--neg)'};font-weight:700` }, s.ok ? `${s.n} ✓` : (s.kept ? `Ausfall, ${s.kept} behalten` : 'Ausfall')))))];
+    h('div', { class: 'group' }, st.map(s => h('div', { class: 'li' }, h('div', { class: 'tx' }, h('b', {}, s.name), s.err ? h('span', {}, s.err) : s.still ? h('span', {}, s.still) : null), h('span', { class: 'val', style: `color:${s.ok ? 'var(--pos)' : 'var(--neg)'};font-weight:700` }, s.ok ? `${s.n} ✓` : (s.kept ? `Ausfall, ${s.kept} behalten` : 'Ausfall')))))];
 }
 
 /* Einführung beim ersten Start */

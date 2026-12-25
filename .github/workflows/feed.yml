@@ -15,6 +15,7 @@ permissions:
   pages: write
   id-token: write
   actions: write      # startet den Takt (takt.yml), falls er steht
+  issues: write       # meldet stille Quellen
 
 concurrency:
   group: pages
@@ -86,6 +87,22 @@ jobs:
 
       - id: deploy
         uses: actions/deploy-pages@v5
+
+      # Quelle liefert wochenlang nichts Neues oder fällt länger als drei Tage aus → ein Issue, das sich selbst schließt
+      - name: Stille Quellen melden
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nr=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=50" --jq '[.[]|select(.title=="Stille Quellen")][0].number // empty')
+          if [ -s wacht.md ]; then
+            if [ -n "$nr" ]; then
+              [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/$nr" --jq .body)" = "$(cat wacht.md)" ] || gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$nr" -F body=@wacht.md --silent
+            else gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="Stille Quellen" -F body=@wacht.md --silent; fi
+          elif [ -n "$nr" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$nr/comments" -f body="Alle Quellen liefern wieder." --silent
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$nr" -f state=closed --silent
+          fi
 
       # Stündlicher Takt: läuft er nicht, hier wieder anstoßen
       - name: Takt prüfen

@@ -68,6 +68,8 @@ Der Feed-Abruf braucht Internet. In der Claude-Arbeitsumgebung ist das meist ges
   Bild `i.ytimg.com/vi/<vid>/hqdefault.jpg`; nicht bündeln, nicht anreichern. Die App (`videoCard`, `videoSheet`) hält sie aus dem
   Nachrichtenstrom heraus und lädt den Player (youtube-nocookie) erst beim Antippen.
 - App-Zustand (localStorage `meinfeed-v3`): `ui.accent`/`ui.bg` (Farbdesigns, Attribute `data-accent`/`data-bg`), `track` (verfolgte Geschichten, 14 Tage, höchstens 20).
+- **Stille Quellen (seit 25.12.):** liefert eine Quelle wochenlang nichts Neues oder fällt länger als 3 Tage aus, legt `feed.yml` das Issue
+  „Stille Quellen“ an und schließt es wieder (`still()`, `wacht()` in `fetch.py`; Schonfrist je Quelle mit `"still_tage"` in `sources.json`).
 - Fällt eine Quelle aus, übernimmt `fetch.py` ihre letzten Meldungen aus dem veröffentlichten `feed.json` (`PREV_URL`).
 - Fußball: hessenschau.de-Tabellen für Kreisoberliga Bergstraße und Gruppenliga Darmstadt (`leagues`);
   Kreisliga A nur über Berichte.

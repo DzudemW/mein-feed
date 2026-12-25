@@ -297,6 +297,27 @@ class FetchTests(unittest.TestCase):
         self.assertTrue(a["enriched"] and not a["depth"])
         self.assertLessEqual(len(fetch.video_teaser("x " * 300)), 202)       # höchstens 200 Zeichen plus Auslassung
 
+    def test_stille_quellen_fallen_auf(self):
+        """Deutschlandfunk „Hintergrund“ (25.12.): Adresse antwortet weiter, liefert aber seit vier Wochen nichts Neues."""
+        ms = lambda tage: int((fetch.NOW.timestamp() - tage * 86400) * 1000)  # noqa: E731
+        self.assertEqual(fetch.newest([{"date": rfc(50)}, {"date": rfc(5)}, {"date": rfc(-48)}, {"date": ""}]) // 60000,
+                         int((NOW - timedelta(hours=5)).timestamp()) // 60)      # Zukunft und leere Daten zählen nicht
+        self.assertIsNone(fetch.newest([{"date": ""}]))
+        kat = [{"id": "a", "on": True, "deep": True, "feeds": ["https://a.de/rss"]}, {"id": "b", "on": True, "feeds": ["https://b.de/rss"]},
+               {"id": "c", "on": False, "feeds": ["https://c.de/rss"]}, {"id": "d", "on": True, "deep": True, "still_tage": 120, "feeds": ["https://d.de/rss"]},
+               {"id": "e", "on": True, "feeds": ["https://e.de/rss"]}]
+        st = [{"id": "a", "name": "Alt", "ok": True, "neu": ms(30)}, {"id": "b", "name": "Frisch", "ok": True, "neu": ms(2)},
+              {"id": "c", "name": "Aus", "ok": True, "neu": ms(30)}, {"id": "d", "name": "Selten", "ok": True, "neu": ms(40)},
+              {"id": "e", "name": "Kaputt", "ok": False, "err": "HTTP Error 404", "seit": ms(4)}, {"name": "Google: x", "ok": False}]
+        text = fetch.wacht(kat, st)
+        self.assertIn("**Alt**: nichts Neues seit", text)
+        self.assertIn("**Kaputt**: nicht erreichbar seit", text)
+        for n in ("Frisch", "Aus", "Selten"):
+            self.assertNotIn(n, text)
+        self.assertTrue(st[2]["still"])                                    # in der App trotzdem sichtbar
+        self.assertEqual(fetch.wacht(kat[1:2], st[1:2]), "")
+        self.assertEqual(fetch.still(kat[4], {"ok": False, "seit": ms(1)}), "")   # kurzer Ausfall meldet nichts
+
     def test_katalog_gueltig(self):
         conf = json.load(open(os.path.join(ROOT, "sources.json"), encoding="utf-8"))
         ids = [s["id"] for s in conf["sources"]]

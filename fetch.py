@@ -423,6 +423,50 @@ def fetch_source(src):
     raise last or ValueError("keine Feed-Adresse")
 
 
+def newest(rows):
+    """Zeitpunkt der neuesten Rohmeldung in ms (None ohne Datum). Zukunftsdaten zählen nicht."""
+    d = [x for x in (when(r.get("date")) for r in rows) if x and x <= NOW + timedelta(hours=1)]
+    return int(max(d).timestamp() * 1000) if d else None
+
+
+# Ab so vielen Tagen ohne neue Meldung gilt eine Quelle als still (je Quelle überschreibbar mit "still_tage")
+STILL_TAGE = {"news": 7, "local": 28, "deep": 28, "video": 45}
+GESTOERT_TAGE = 3
+
+
+def still(src, st):
+    """Text, wenn eine Quelle nichts Neues mehr liefert oder lange ausfällt, sonst "". Anlass 25.12.: Deutschlandfunk
+    „Hintergrund“ war umbenannt worden, die alte Adresse antwortete weiter, nur ohne neue Beiträge – vier Wochen unbemerkt."""
+    tag = lambda ms: datetime.fromtimestamp(ms / 1000, BERLIN).strftime("%d.%m.%Y")  # noqa: E731
+    jetzt = NOW.timestamp() * 1000
+    if not st["ok"]:
+        return ("nicht erreichbar seit %s (%s)" % (tag(st["seit"]), st.get("err", "")[:60])
+                if st.get("seit") and jetzt - st["seit"] >= GESTOERT_TAGE * 8.64e7 else "")
+    art = "deep" if src.get("deep") else src.get("kind", "news")
+    if st.get("neu") and jetzt - st["neu"] > src.get("still_tage", STILL_TAGE.get(art, 7)) * 8.64e7:
+        return "nichts Neues seit %s" % tag(st["neu"])
+    return ""
+
+
+def wacht(catalog, status):
+    """Merkt stille Quellen im Status und liefert den Text fürs GitHub-Issue (nur Quellen, die standardmäßig an sind)."""
+    je = {c["id"]: c for c in catalog}
+    zeilen = []
+    for st in status:
+        src = je.get(st.get("id"))
+        text = still(src, st) if src else ""
+        if not text:
+            continue
+        st["still"] = text
+        if src.get("on"):
+            zeilen.append("- **%s**: %s  \n  Adresse: %s" % (st["name"], text, (src.get("feeds") or ["?"])[0]))
+    if not zeilen:
+        return ""
+    return ("Diese Quellen liefern nichts Neues mehr:\n\n" + "\n".join(sorted(zeilen))
+            + "\n\nFür Claude: Skill „feed-quellenpflege“, Abschnitt „Quelle abschalten oder reparieren“. "
+              "Dieses Issue schließt sich von selbst, sobald alles wieder läuft.\n")
+
+
 VID_DROP = re.compile(r"abonnier|mehr infos?|folgt uns|folge uns|follow|newsletter|impressum|datenschutz|instagram|tiktok|whatsapp|facebook|\bkanal\b|mitglied|spotify|podcast.?app|©", re.I)
 VID_URL = re.compile(r"https?://\S+|www\.\S+")
 VID_HASH = re.compile(r"(?:^|\s)#[\w-]+")
@@ -1199,6 +1243,7 @@ def main():
             if i.get("gid"):
                 prev_items.setdefault(i["gid"], i)
     status, items = [], []
+    prev_st = {x["id"]: x for x in prev.get("status", []) if isinstance(x, dict) and x.get("id")}
 
     def job_source(src):
         label = src["name"] + (" · " + src["section"] if src.get("section") else "")
@@ -1207,9 +1252,12 @@ def main():
             kind = src.get("kind", "news")
             age = age_deep if src.get("deep") else (age_local if kind == "local" else age_video if kind == "video" else age_news)
             got = build_items(src, rows, kind, age)
-            return src, got, {"id": src["id"], "name": label, "ok": True, "n": len(got), "feed": used}
+            return src, got, {"id": src["id"], "name": label, "ok": True, "n": len(got), "feed": used, "neu": newest(rows)}
         except Exception as e:  # noqa: BLE001
-            return src, [], {"id": src["id"], "name": label, "ok": False, "n": 0, "err": str(e)[:160]}
+            alt = prev_st.get(src["id"]) or {}
+            seit = alt.get("seit") if alt.get("ok") is False else None      # erster Ausfall aus dem letzten Lauf
+            return src, [], {"id": src["id"], "name": label, "ok": False, "n": 0, "err": str(e)[:160],
+                             "seit": seit or int(NOW.timestamp() * 1000)}
 
     gn = conf.get("google_news") or {}
     allowed = [d.lower() for d in gn.get("domains", [])]
@@ -1393,6 +1441,13 @@ def main():
     if not items:
         sys.exit("Keine einzige Meldung geladen – feed.json bleibt unverändert.")
 
+    meldung = wacht(catalog, status)
+    with open(os.path.join(ROOT, "wacht.md"), "w", encoding="utf-8") as fh:
+        fh.write(meldung)
+    for st in status:
+        if st.get("still"):
+            log("STILL", st["name"], st["still"])
+
     os.makedirs(OUT, exist_ok=True)
     out = {
         "v": 2, "updated": int(NOW.timestamp() * 1000),
@@ -1400,7 +1455,7 @@ def main():
         "knowledge_day": NOW.astimezone(BERLIN).strftime("%Y-%m-%d"),
         "leagues": [{"id": lg["id"], "name": lg["name"], "short": lg.get("short", lg["name"])} for lg in leagues_conf],
         "categories": conf.get("categories", []),
-        "sources": [{k: v for k, v in c.items() if k not in ("feeds", "site", "domains", "per_feed", "fixed_topic")}
+        "sources": [{k: v for k, v in c.items() if k not in ("feeds", "site", "domains", "per_feed", "fixed_topic", "still_tage")}
                     for c in catalog],
         "status": status,
     }

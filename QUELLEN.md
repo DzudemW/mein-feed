@@ -24,12 +24,13 @@ Diese Datei wird aus `sources.json` erzeugt (`python3 tools/quellen_liste.py`).
 - [ ] **SRF** — Schweizer Radio und Fernsehen (Öffentlich-rechtlich, CH, frei)
 - [ ] **Deutsche Welle** — Deutschlands Auslandssender, internationaler Blick (Auslandssender, DE, frei)
 
-## Einordnen & Fakten (5 von 9 an)
+## Einordnen & Fakten (6 von 10 an)
 
 - [x] **bpb · Hintergrund aktuell** — Bundeszentrale für politische Bildung erklärt aktuelle Ereignisse (Politische Bildung, DE, frei)
 - [ ] **bpb · APuZ** — Aus Politik und Zeitgeschichte, Themenhefte der bpb (Politische Bildung, DE, frei)
-- [x] **Deutschlandfunk · Hintergrund** — Hintergrundberichte des Deutschlandfunks (Öffentlich-rechtlich, DE, frei)
+- [x] **Deutschlandfunk · Hintergrund** — Hintergrundsendung des Deutschlandfunks: ein Thema je Tag, gründlich erklärt (Öffentlich-rechtlich, DE, frei)
 - [x] **tagesschau · Faktenfinder** — Faktenchecks der ARD (Faktencheck, DE, frei)
+- [x] **Science Media Center** — Forschende ordnen aktuelle Themen ein, unabhängig und gemeinnützig (Wissenschaftsredaktion, DE, frei)
 - [ ] **tagesschau · Investigativ** — Recherchen der ARD-Investigativredaktionen (Öffentlich-rechtlich, DE, frei)
 - [x] **CORRECTIV** — Gemeinnütziges Recherchezentrum mit Faktencheck (Recherche & Faktencheck, DE, frei)
 - [x] **Statistisches Bundesamt** — Amtliche Zahlen zu Wirtschaft und Gesellschaft (Amtliche Statistik, DE, frei)

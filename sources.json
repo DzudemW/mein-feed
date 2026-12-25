@@ -774,11 +774,11 @@
    "pay": "frei",
    "on": true,
    "topic": "politik",
-   "about": "Hintergrundberichte des Deutschlandfunks",
+   "about": "Hintergrundsendung des Deutschlandfunks: ein Thema je Tag, gründlich erklärt",
    "section": "Hintergrund",
    "deep": true,
    "feeds": [
-    "https://www.deutschlandfunk.de/hintergrund-100.rss"
+    "https://www.deutschlandfunk.de/hintergrund-politik-100.rss"
    ],
    "per_feed": 12
   },
@@ -796,6 +796,26 @@
    "deep": true,
    "feeds": [
     "https://www.tagesschau.de/faktenfinder/index~rss2.xml"
+   ],
+   "per_feed": 10,
+   "still_tage": 120
+  },
+  {
+   "id": "smc",
+   "name": "Science Media Center",
+   "cat": "einordnen",
+   "type": "Wissenschaftsredaktion",
+   "country": "DE",
+   "pay": "frei",
+   "on": true,
+   "topic": "wissen",
+   "about": "Forschende ordnen aktuelle Themen ein, unabhängig und gemeinnützig",
+   "deep": true,
+   "feeds": [
+    "https://www.sciencemediacenter.de/feed.rss"
+   ],
+   "domains": [
+    "sciencemediacenter.de"
    ],
    "per_feed": 10
   },
