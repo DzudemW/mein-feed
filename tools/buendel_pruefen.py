@@ -12,7 +12,8 @@ print("Meldungen:", len(items))
 
 
 def run(rule, jac=0.25, mn=6):
-    fetch.TEASER_JAC, fetch.TEASER_MIN = jac, mn
+    fetch.TEASER_JAC, fetch.TEASER_MIN = (0.2, 5) if rule == "selten" else (jac, mn)
+    fetch.SELTEN_COS = jac
     for i in items:
         i.pop("cluster", None)
     fetch.cluster(items, rule)
@@ -24,15 +25,15 @@ def run(rule, jac=0.25, mn=6):
 
 
 prev = None
-for rule, jac, mn in (("titel", 0, 0), ("teaser", 0.25, 6), ("teaser", 0.2, 5), ("teaser", 0.16, 5)):
+for rule, jac, mn in (("teaser", 0.2, 5), ("selten", 0.40, 0), ("selten", 0.32, 0), ("selten", 0.26, 0), ("selten", 0.21, 0)):
     assign, multi = run(rule, jac, mn)
     print("\n== %s %.2f/%d: %d Geschichten mit mehreren Quellen, größte %s" % (rule, jac, mn, len(multi), sorted((len(g) for g in multi), reverse=True)[:8]))
     if prev:
         shown = 0
         for g in sorted(multi, key=len, reverse=True):
-            if len({prev[x["id"]] for x in g}) > 1 and shown < 15:
+            if len({prev[x["id"]] for x in g}) > 1 and shown < 25:
                 shown += 1
                 print("  NEU:")
-                for x in g[:6]:
+                for x in g[:7]:
                     print("     %-22s %s" % (x["source"][:22], x["title"][:90]))
     prev = assign

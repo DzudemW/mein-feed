@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -86,6 +86,16 @@ jobs:
           path: docs
 
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      # GitHub Pages hakt gelegentlich für ein paar Sekunden (25.12.): dann nach einer Minute noch einmal
+      - name: Kurz warten, wenn die Veröffentlichung hakte
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # Quelle liefert wochenlang nichts Neues oder fällt länger als drei Tage aus → ein Issue, das sich selbst schließt

@@ -748,6 +748,7 @@ def enrich_one(it):
 # ───────────────────────── Gleiche Geschichte, mehrere Zeitungen ─────────────────────────
 
 TEASER_JAC = 0.20   # Teaser-Regel: Anteil gemeinsamer Wörter in Überschrift + Teaser
+SELTEN_COS = 0.30   # Regel „selten“: Ähnlichkeit mit nach Seltenheit gewichteten Wörtern
 TEASER_MIN = 5      # … und mindestens so viele gemeinsame Wörter
 
 
@@ -784,12 +785,65 @@ def cluster(items, rule="teaser"):
             jac = shared / len(ts | toks[j])
             if shared >= 2 and (jac >= 0.4 or (shared >= 3 and jac >= 0.3)):
                 parent[find(j)] = find(i)
-            elif rule == "teaser" and len(full[i]) >= 8 and len(full[j]) >= 8:
+            elif rule != "titel" and len(full[i]) >= 8 and len(full[j]) >= 8:
                 both = len(full[i] & full[j])
                 if both >= TEASER_MIN and both / len(full[i] | full[j]) >= TEASER_JAC:
                     parent[find(j)] = find(i)
+    if rule == "selten":
+        _cluster_selten(items, toks, full, find, parent)
     for i, it in enumerate(items):
         it["cluster"] = items[find(i)]["id"]
+
+
+def _cluster_selten(items, toks, full, find, parent):
+    """Seltene Wörter zählen mehr: „Bundesregierung“ steht überall, ein Ortsname oder Nachname verrät die Geschichte.
+    Ähnlichste Paare zuerst; ein Paar verbindet zwei Bündel nur, wenn beide im Mittel zusammenpassen (keine Ketten)."""
+    n = len(items)
+    df = {}
+    for ts in full:
+        for w in ts:
+            df[w] = df.get(w, 0) + 1
+    idf = {w: math.log(n / c) for w, c in df.items()}
+    # Wörter der Überschrift zählen anderthalbfach
+    vec = [{w: idf[w] * (1.5 if w in toks[i] else 1) for w in full[i]} for i in range(n)]
+    norm = [math.sqrt(sum(v * v for v in x.values())) or 1 for x in vec]
+
+    def cos(i, j):
+        a, b = (vec[i], vec[j]) if len(vec[i]) < len(vec[j]) else (vec[j], vec[i])
+        return sum(v * b[w] for w, v in a.items() if w in b) / (norm[i] * norm[j])
+    index = {}
+    for i, ts in enumerate(toks):
+        for w in ts:
+            if df[w] <= max(8, n * 0.03):
+                index.setdefault(w, []).append(i)
+    pairs = set()
+    for l in index.values():
+        for a in range(len(l)):
+            for b in range(a + 1, len(l)):
+                pairs.add((l[a], l[b]))
+    cand = []
+    for i, j in pairs:
+        if items[i]["source"] == items[j]["source"] or abs(items[i]["ts"] - items[j]["ts"]) > 36 * 3600 * 1000:
+            continue
+        if len(full[i] & full[j]) < 3:
+            continue
+        c = cos(i, j)
+        if c >= SELTEN_COS:
+            cand.append((c, i, j))
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(i)
+    for c, i, j in sorted(cand, reverse=True):
+        a, b = find(i), find(j)
+        if a == b:
+            continue
+        ga, gb = groups[a], groups[b]
+        if len(ga) * len(gb) > 1:
+            mean = sum(cos(x, y) for x in ga for y in gb) / (len(ga) * len(gb))
+            if mean < SELTEN_COS * 0.7:
+                continue
+        parent[b] = a
+        ga.extend(groups.pop(b))
 
 
 # ───────────────────────── Fußball (hessenschau.de) ─────────────────────────
