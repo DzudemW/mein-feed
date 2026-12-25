@@ -227,6 +227,19 @@ class FetchTests(unittest.TestCase):
         fetch.cluster([a, b, c], "titel")
         self.assertNotEqual(a["cluster"], b["cluster"])
 
+    def test_buendeln_seltene_woerter(self):
+        """Nachname oder Ort verbindet, Allerweltswörter nicht; ein Bündel zieht keine fremde Meldung nach"""
+        def m(n, src, title, summary=""):
+            return {"id": str(n), "source": src, "ts": 1000, "title": title, "summary": summary}
+        fuell = [m(100 + k, "Q%d" % k, "Bundesregierung Bericht Thema%s Ausschuss" % chr(97 + k) * 1, "Bericht Lage Deutschland Wort%s Sache%s" % (chr(97 + k), chr(97 + k))) for k in range(20)]
+        a = m(1, "A", "Eisenkot kündigt regelmäßige Treffen mit Netanjahu an", "Oppositionspolitiker Eisenkot spricht künftig wöchentlich")
+        b = m(2, "B", "Gadi Eisenkot trifft Netanjahu", "Regelmäßige Gespräche angekündigt")
+        c = m(3, "C", "Bundesregierung legt Bericht zum Ausschuss vor", "Lage in Deutschland")
+        items = [a, b, c] + fuell
+        fetch.cluster(items)
+        self.assertEqual(a["cluster"], b["cluster"])
+        self.assertNotEqual(a["cluster"], c["cluster"])
+
     def test_geschichten_buendeln(self):
         src = {"id": "t", "name": "A", "topic": "politik"}
         a = fetch.build_items(src, self.rows("rss2.xml"), "news", 72)

@@ -127,7 +127,7 @@ ist ja jetzt kann kein keine können man mehr mit muss nach nicht noch nun nur o
 seine sich sie sind so soll sollen über um und uns unser unter vom von vor war waren was weil welche wenn wer
 werden wie wieder will wir wird wo zu zum zur zwei drei neue neuer neues neuen erste ersten jahr jahre jahren
 heute gestern morgen woche wochen sagt sagte laut wegen trotz sowie bereits immer einmal viele mehrere
-the and for with from that this you are was
+the and for with from that this you are was quiz
 """.split())
 TOKEN_RE = re.compile(r"[a-zäöüß0-9]+")
 
@@ -748,14 +748,15 @@ def enrich_one(it):
 # ───────────────────────── Gleiche Geschichte, mehrere Zeitungen ─────────────────────────
 
 TEASER_JAC = 0.20   # Teaser-Regel: Anteil gemeinsamer Wörter in Überschrift + Teaser
-SELTEN_COS = 0.30   # Regel „selten“: Ähnlichkeit mit nach Seltenheit gewichteten Wörtern
+SELTEN_COS = 0.26   # Regel „selten“: Ähnlichkeit mit nach Seltenheit gewichteten Wörtern
 TEASER_MIN = 5      # … und mindestens so viele gemeinsame Wörter
 
 
-def cluster(items, rule="teaser"):
+def cluster(items, rule="selten"):
     """Gleiche Geschichte aus mehreren Redaktionen bündeln (Union-Find über Wort-Überschneidungen).
     Regel „titel“: nur Überschriften. Regel „teaser“: zusätzlich Überschrift und Teaser zusammen, wenn
-    mindestens ein Überschriftenwort gemeinsam ist (fängt unterschiedlich formulierte Überschriften)."""
+    mindestens ein Überschriftenwort gemeinsam ist (fängt unterschiedlich formulierte Überschriften).
+    Regel „selten“ (Standard, 26.12. an 956 echten Meldungen verglichen): dazu Paare mit gemeinsamen seltenen Wörtern."""
     toks = [tokens(i["title"]) for i in items]
     full = [toks[k] | tokens(i.get("summary", "")) for k, i in enumerate(items)]
     parent = list(range(len(items)))
